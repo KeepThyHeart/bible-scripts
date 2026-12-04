@@ -27,3 +27,4 @@ bible_*.db
 # sword-probe (verification) binary and Python caches
 probe/sword-probe
 __pycache__/
+provenance_test

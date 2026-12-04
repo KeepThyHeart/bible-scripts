@@ -114,5 +114,30 @@ test('recordModuleUuid + a full mint -> record -> reuse cycle round-trips throug
   assert.strictEqual(second.uuid, first.uuid);
 });
 
+// ── buildProvenance (mirrors tools/import/sword/common/provenance_test.cpp) ──
+
+test('buildProvenance defaults to CrossWire', () => {
+  assert.deepStrictEqual(identity.buildProvenance('KJV', '3.1'), {
+    converted_from: 'sword',
+    project: 'The SWORD Project',
+    publisher: 'CrossWire Bible Society',
+    publisher_url: 'https://crosswire.org/sword/',
+    module: 'KJV',
+    module_version: '3.1',
+    attribution: 'Converted from the SWORD module "KJV" (version 3.1), distributed by the CrossWire Bible Society (crosswire.org).',
+  });
+});
+
+test('buildProvenance names a non-CrossWire repository', () => {
+  const xi = identity.buildProvenance('Gill', '1.0', { name: 'Xiphos', url: 'https://www.xiphos.org/modules/' });
+  assert.strictEqual(xi.publisher, 'Xiphos');
+  assert.strictEqual(xi.attribution, 'Converted from the SWORD module "Gill" (version 1.0), distributed through Xiphos (xiphos.org).');
+});
+
+test('hostOfUrl drops scheme, path and www; no version omits it', () => {
+  assert.strictEqual(identity.hostOfUrl('https://www.xiphos.org/x'), 'xiphos.org');
+  assert.strictEqual(identity.buildProvenance('X', '', identity.CROSSWIRE).attribution.includes('(version'), false);
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed === 0 ? 0 : 1);

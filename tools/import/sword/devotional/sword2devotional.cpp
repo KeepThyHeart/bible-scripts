@@ -103,6 +103,8 @@ int main(int argc, char* argv[]) {
             if (i + 1 < argc) inputZip = argv[++i];
         } else if (strcmp(argv[i], "--output") == 0 || strcmp(argv[i], "-o") == 0) {
             if (i + 1 < argc) outputDb = argv[++i];
+        } else if (SwordCommon::parseSourceRepoArg(argc, argv, i)) {
+            // --source-repo / --source-repo-url consumed
         } else if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0) {
             printUsage(argv[0]);
             return 0;
@@ -549,6 +551,8 @@ void printUsage(const char* programName) {
     std::cout << "                prose, else none; design §3.4).\n";
     std::cout << "  --uuid UUID   Reuse this module_uuid instead of minting a fresh one\n";
     std::cout << "                (reconversion; see scripts/data/module-uuid-map.json).\n";
+    std::cout << "  --source-repo NAME     SWORD repository of origin (default: CrossWire Bible Society)\n";
+    std::cout << "  --source-repo-url URL  Its URL (default: https://crosswire.org/sword/)\n";
     std::cout << "  --help, -h    Show this help message\n\n";
     std::cout << "Example:\n";
     std::cout << "  " << programName << " --input SME.zip --output devotional_spurgeon_morning.db\n";

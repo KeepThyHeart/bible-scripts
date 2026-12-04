@@ -134,6 +134,8 @@ int main(int argc, char* argv[]) {
             g_stripTrailingByte = true;
         } else if (strcmp(argv[i], "--content-version") == 0) {
             if (i + 1 < argc) g_contentVersionOverride = argv[++i];
+        } else if (SwordCommon::parseSourceRepoArg(argc, argv, i)) {
+            // --source-repo / --source-repo-url consumed
         } else if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0) {
             printUsage(argv[0]);
             return 0;
@@ -671,6 +673,8 @@ void printUsage(const char* programName) {
     std::cout << "                chapter's last note (source index links uncommented verses\n";
     std::cout << "                to it: Wesley, Geneva, Family). Not for modules with real\n";
     std::cout << "                multi-chapter ranges (Luther).\n";
+    std::cout << "  --source-repo NAME     SWORD repository of origin (default: CrossWire Bible Society)\n";
+    std::cout << "  --source-repo-url URL  Its URL (default: https://crosswire.org/sword/)\n";
     std::cout << "  --help, -h    Show this help message\n\n";
     std::cout << "Books outside the 66-book Protestant canon are skipped with a warning.\n\n";
     std::cout << "Example:\n";
