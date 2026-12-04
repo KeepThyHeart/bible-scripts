@@ -5,11 +5,25 @@
     "module_uuid: generated once (SWORD Bibles: random v4) or kept from the importer's deterministic rule (Door43: the uuid is embedded in the module's own dictionary links), and recorded in scripts/data/module-uuid-map.json so rebuilds reuse it.",
     "build.js reads this file; verify-module-report.js reads checks.*; build-catalogs.js reads catalog.*."
   ],
+  "references": {
+    "kjv": {
+      "$comment": "The published English KJV (read, never written): Strong's reference for realign-by-strongs.py and the Strong's checks. sha256 is of the decompressed .db (the catalog checksum).",
+      "url": "https://modules.bible.keepthyheart.com/modules/en/bible/bible_kjv.db.gz",
+      "sha256": "e39bbaf2dbf40dce1883bbdf494db998ab4cfb00d936e955e899a5f77f058c26"
+    },
+    "strongsgreek": {"url": "https://modules.bible.keepthyheart.com/modules/en/dictionary/dictionary_strongsgreek.db.gz"},
+    "strongshebrew": {"url": "https://modules.bible.keepthyheart.com/modules/en/dictionary/dictionary_strongshebrew.db.gz"},
+    "catalog-en": {"url": "https://modules.bible.keepthyheart.com/modules/en/catalog.json", "file": "catalog-en.json", "$comment": "for abbreviation/uuid uniqueness across catalogs"}
+  },
   "app_tables": {
     "synodal": "packages/core/src/Data/Versification/synodal-kjv.json"
   },
+  "index_existing": [
+    {"url": "modules/en/catalog.json", "name": "Official English Repository", "abbreviation": "OFFICIAL-EN"}
+  ],
   "languages": {
     "es": {
+      "john_3_16_reference": "Juan 3:16",
       "catalog": {
         "name": "Official Spanish Repository",
         "abbreviation": "OFFICIAL-ES",
@@ -26,6 +40,7 @@
       "locale_sample": {"file": "apps/desktop/locales/es/ui.json", "key": "ui.preferences.themePreviewLine1", "link_key": "ui.preferences.themePreviewLink"}
     },
     "pt": {
+      "john_3_16_reference": "João 3:16",
       "catalog": {
         "name": "Official Portuguese Repository",
         "abbreviation": "OFFICIAL-PT",
@@ -42,6 +57,7 @@
       "locale_sample": {"file": "apps/desktop/locales/pt-BR/ui.json", "key": "ui.preferences.themePreviewLine1", "link_key": "ui.preferences.themePreviewLink"}
     },
     "zh-Hans": {
+      "john_3_16_reference": "约翰福音 3:16",
       "catalog": {
         "name": "Official Simplified Chinese Repository",
         "abbreviation": "OFFICIAL-ZH-HANS",
@@ -58,6 +74,7 @@
       "locale_sample": {"file": "apps/desktop/locales/zh-Hans/ui.json", "key": "ui.preferences.themePreviewLine1", "link_key": "ui.preferences.themePreviewLink"}
     },
     "ru": {
+      "john_3_16_reference": "Иоанна 3:16",
       "catalog": {
         "name": "Official Russian Repository",
         "abbreviation": "OFFICIAL-RU",
@@ -86,15 +103,16 @@
         "url": "https://ebible.org/sword/zip/spaRV1909eb.zip",
         "sha256": "0aaf951668346472c599676ffe2e51e119713941a923bcadf327e36622afb8c3",
         "repo_name": "eBible.org",
-        "repo_url": "https://ebible.org/sword/"
+        "repo_url": "https://ebible.org/sword/",
+        "realign": {"reference": "kjv", "why": "The module keeps Reina-Valera chapter divisions at 18 chapter ends (Num 12/13, Job 38-41, ...) inside KJV verse slots, with the overflow folded into the chapter's last verse; realign-by-strongs.py re-cuts those regions against the KJV's Strong's numbers."}
       },
       "description": "Reina-Valera 1909, texto de dominio público, con números de Strong. Ortografía de 1909 («á su Hijo»). De eBible.org. — Reina-Valera 1909 (Spanish), public domain, with Strong's numbers; 1909 orthography kept. From eBible.org.",
-      "catalog": {"recommended": true, "tags": ["bible"], "features": ["strongs_numbers", "interlinear"]},
+      "catalog": {"recommended": true, "tags": ["bible"]},
       "checks": {
         "searches": ["unigénito", "\"vida eterna\"", "Jehová"],
-        "second_copy": {"kind": "sword", "module": "SpaRV", "url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/SpaRV.zip", "sha256": "fc3b4b16268ff6f2155ea7bebaffe1d339387a4df85fa90b1bb2342348375460", "label": "CrossWire SpaRV 1.x (same edition, different repository)"},
+        "second_copy": {"kind": "sword", "module": "SpaRV", "url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/SpaRV.zip", "sha256": "fc3b4b16268ff6f2155ea7bebaffe1d339387a4df85fa90b1bb2342348375460", "label": "CrossWire SpaRV 1.x (same edition, different repository; untagged, and it keeps the same Reina-Valera chapter divisions, so a verse that differs by id is also looked up by text in the same book)"},
         "locale_sample": true,
-        "expected_missing_note": "The source breaks 18 chapter endings the Hebrew way (e.g. Num 12:16, 29:40, 1 Sam 23:29), so those KJV verses have no row (task 0220)."
+        "expected_missing_note": "Before realignment 18 KJV verses had no row and the following chapters were shifted (task 0220 recorded only the missing rows)."
       }
     },
     {
@@ -111,7 +129,7 @@
         "repo_url": "https://crosswire.org/sword/"
       },
       "description": "Reina-Valera 1865 con arreglos ortográficos (2018). El texto de 1865 es de dominio público; el texto digital de 2018 se publica bajo CC0. — Reina-Valera 1865 (Spanish) with orthographic updates (2018); the 1865 text is public domain and the 2018 digital text is CC0.",
-      "catalog": {"recommended": false, "tags": ["bible"], "features": []},
+      "catalog": {"recommended": false, "tags": ["bible"]},
       "checks": {
         "searches": ["unigénito", "\"vida eterna\"", "Jehová"],
         "second_copy": null,
@@ -125,7 +143,7 @@
       "module_uuid": "5441ded7-c97c-87d8-be76-083fd946521c",
       "source": {"kind": "door43", "id": "tw-es", "reference_locale": "es"},
       "description": "Palabras de Traducción (translationWords): definiciones de términos bíblicos clave, nombres y otras palabras, con referencias bíblicas. Fundación Idiomas Puentes, CC BY-SA 4.0. — translationWords in Spanish: key biblical terms, names and other words with Bible references.",
-      "catalog": {"recommended": true, "tags": ["dictionary"], "features": ["strongs_index"]},
+      "catalog": {"recommended": true, "tags": ["dictionary"]},
       "checks": {}
     },
     {
@@ -142,7 +160,7 @@
         "repo_url": "https://crosswire.org/sword/"
       },
       "description": "Bíblia Sagrada traduzida por João Ferreira de Almeida, reimpressão de 1911 da edição de 1900 (Revista e Corrigida, Lisboa), ortografia antiga. Texto em domínio público. — The Almeida Bible (Portuguese), 1911 reprint of the 1900 edition, old orthography; public domain text.",
-      "catalog": {"recommended": true, "tags": ["bible"], "features": []},
+      "catalog": {"recommended": true, "tags": ["bible"]},
       "checks": {
         "searches": ["unigenito", "\"vida eterna\"", "pastor"],
         "second_copy": {"kind": "gutenberg", "url": "https://www.gutenberg.org/cache/epub/62383/pg62383.txt", "label": "Project Gutenberg #62383 (the same 1911 Lisbon printing, proofread transcription)"},
@@ -163,7 +181,7 @@
         "repo_url": "https://ebible.org/sword/"
       },
       "description": "Bíblia Livre (BLIVRE), fevereiro de 2018, atualização da Almeida de 1819 (Textus Receptus), Diego Santos, Mario Sérgio e Marco Teles. Licença Creative Commons Atribuição 3.0 Brasil. — Bíblia Livre (Brazilian Portuguese, 2018), an update of the 1819 Almeida; CC BY 3.0 Brazil.",
-      "catalog": {"recommended": false, "tags": ["bible"], "features": []},
+      "catalog": {"recommended": false, "tags": ["bible"]},
       "checks": {
         "searches": ["unigênito", "\"vida eterna\"", "pastor"],
         "second_copy": {"kind": "sword", "module": "PorBLivre", "url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/PorBLivre.zip", "label": "CrossWire PorBLivre (same work, different repository and build)"}
@@ -176,7 +194,7 @@
       "module_uuid": "621d048b-e24a-841c-b310-7d3d85fef365",
       "source": {"kind": "door43", "id": "tw-pt", "reference_locale": "pt-BR"},
       "description": "Palavras de Tradução (translationWords) em português do Brasil: termos bíblicos, nomes e outras palavras. CC BY-SA 4.0. — translationWords in Brazilian Portuguese: key biblical terms, names and other words.",
-      "catalog": {"recommended": true, "tags": ["dictionary"], "features": []},
+      "catalog": {"recommended": true, "tags": ["dictionary"]},
       "checks": {}
     },
     {
@@ -193,7 +211,7 @@
         "repo_url": "https://crosswire.org/sword/"
       },
       "description": "和合本（1919），简体字，神版，附斯特朗编号和Robinson词形分析。1919年译本属公有领域；信望爱（FHL）的电子文本及斯特朗编号标注依GNU自由文档许可证（1.1或更新版本）发布。— Chinese Union Version (1919), Simplified, 神 edition, with Strong's numbers; the 1919 translation is public domain, FHL's digital text and Strong's tagging are under the GNU FDL 1.1 or later.",
-      "catalog": {"recommended": true, "tags": ["bible"], "features": ["strongs_numbers", "interlinear", "morphology"]},
+      "catalog": {"recommended": true, "tags": ["bible"]},
       "checks": {
         "searches": ["耶和华", "\"神爱世人\"", "世人"],
         "second_copy": {"kind": "sword", "module": "cmnCUs889eb", "url": "https://ebible.org/sword/zip/cmnCUs889eb.zip", "label": "eBible cmnCUs889eb (新标点和合本, 1988 punctuation; compared ignoring punctuation and spaces)", "ignore_punctuation": true},
@@ -215,7 +233,7 @@
         "remap": "synodal"
       },
       "description": "Синодальный перевод Библии (1876). Нумерация стихов приведена к KJV; номера Синодального перевода показываются приложением. Это издание не включает неканонические книги (Товит, Иудифь, Премудрость Соломона, Сирах, Варух, Послание Иеремии, 1–3 Маккавейские, 2–3 Ездры, Молитва Манассии) и неканонические добавления к Даниилу, Иисусу Навину, Притчам и Псалтири (Пс 151). — Russian Synodal Bible (1876), public domain. Stored in KJV verse numbering; the app shows Synodal numbers. This edition omits the deuterocanonical books (Tobit, Judith, Wisdom, Sirach, Baruch, Letter of Jeremiah, 1–3 Maccabees, 2–3 Esdras, Prayer of Manasseh) and the additions to Daniel, Joshua, Proverbs and the Psalms (Ps 151).",
-      "catalog": {"recommended": true, "tags": ["bible"], "features": []},
+      "catalog": {"recommended": true, "tags": ["bible"]},
       "checks": {
         "searches": ["Единородного", "\"жизнь вечную\"", "Пастырь"],
         "second_copy": {"kind": "sword", "module": "russyn1876eb", "url": "https://ebible.org/sword/zip/russyn1876eb.zip", "sha256": "e3c731dedfe679101ed00c6121c00649bf302faa47dc8452da30a737a37d625b", "label": "eBible russyn1876eb (Synodal 1876, different digitisation)"},
@@ -230,7 +248,7 @@
       "module_uuid": "56f982ca-d878-8603-b934-7be220f0ca4a",
       "source": {"kind": "door43", "id": "tw-ru", "reference_locale": "ru", "reference_numbering": "kjv"},
       "description": "Словарь библейских терминов (translationWords): ключевые термины, имена и другие слова Библии со ссылками на стихи. Ссылки даны в нумерации KJV. CC BY-SA 4.0. — translationWords in Russian: key biblical terms, names and other words with Bible references (KJV numbering, as in the English original).",
-      "catalog": {"recommended": true, "tags": ["dictionary"], "features": ["strongs_index"]},
+      "catalog": {"recommended": true, "tags": ["dictionary"]},
       "checks": {}
     }
   ]

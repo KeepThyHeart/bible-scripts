@@ -11,6 +11,7 @@
  *   sword   download (sha256-pinned) -> sword2bible --uuid --source-repo ...
  *           [remap: sword2bible --source-numbering -> remap-versification.py remap with
  *            the app's table; plus libsword's own conversion and the cross-check]
+ *           [realign: realign-by-strongs.py against the KJV's Strong's numbers]
  *           -> apply-module-overrides.py (module-overrides.json entry + this file's identity)
  *   door43  door43.py fetch + build -> apply-module-overrides.py -> link-references.js
  *
@@ -25,6 +26,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const zlib = require('zlib');
 const { execFileSync } = require('child_process');
 const { BIBLE_REPO } = require('../lib/paths');
 
@@ -33,9 +35,11 @@ const SWORD = path.join(ROOT, 'tools', 'import', 'sword');
 const SWORD2BIBLE = path.join(SWORD, 'bible', 'sword2bible');
 const OVERRIDES_TOOL = path.join(SWORD, 'bible', 'apply-module-overrides.py');
 const REMAP_TOOL = path.join(SWORD, 'bible', 'remap-versification.py');
+const REALIGN_TOOL = path.join(SWORD, 'bible', 'realign-by-strongs.py');
 const OVERRIDES = path.join(SWORD, 'data', 'module-overrides.json');
 const DOOR43 = path.join(ROOT, 'tools', 'import', 'door43', 'door43.py');
 const LINKER = path.join(__dirname, 'link-references.js');
+let CONFIG = path.join(__dirname, 'wave1.json');
 
 function parseArgs(argv) {
   const out = { config: path.join(__dirname, 'wave1.json') };
@@ -105,7 +109,7 @@ function buildSword(work, mod, log) {
   for (const f of [out, `${out}-wal`, `${out}-shm`]) fs.rmSync(f, { force: true });
   const repoArgs = ['--source-repo', s.repo_name, '--source-repo-url', s.repo_url, '--uuid', mod.module_uuid];
   if (s.remap) {
-    const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, 'wave1.json'), 'utf8'));
+    const cfg = JSON.parse(fs.readFileSync(CONFIG, 'utf8'));
     const table = path.join(BIBLE_REPO, cfg.app_tables[s.remap]);
     const tmp = path.join(work, 'tmp');
     const src = path.join(tmp, `${mod.module_id}.source-numbering.db`);
@@ -122,8 +126,36 @@ function buildSword(work, mod, log) {
   } else {
     run(SWORD2BIBLE, ['-i', zip, '-o', out, ...repoArgs], log);
   }
+  if (s.realign) realign(work, mod.module_id, out, s.realign, log);
   applyOverrides(work, mod, out, s.module, log);
   return { out, source_sha256: sha256 };
+}
+
+/**
+ * A published English module named in wave1.json "references", downloaded
+ * once to DIR/reference/<name>.db (decompressed; sha256 checked when pinned).
+ */
+function reference(work, name, log) {
+  const cfg = JSON.parse(fs.readFileSync(CONFIG, 'utf8')).references[name];
+  if (!cfg) throw new Error(`unknown reference ${name}`);
+  const base = path.basename(new URL(cfg.url).pathname);
+  const out = path.join(work, 'reference', cfg.file || base.replace(/\.gz$/, ''));
+  if (!fs.existsSync(out)) {
+    const { file } = download(work, `reference-${name}`, cfg.url, null, log);
+    fs.mkdirSync(path.dirname(out), { recursive: true });
+    const bytes = fs.readFileSync(file);
+    fs.writeFileSync(out, base.endsWith('.gz') ? zlib.gunzipSync(bytes) : bytes);
+  }
+  if (cfg.sha256 && sha256File(out) !== cfg.sha256) throw new Error(`${out}: sha256 differs from the pinned ${cfg.sha256}`);
+  return out;
+}
+
+/** Re-cut verse boundaries against the KJV's Strong's numbers (realign-by-strongs.py). */
+function realign(work, name, db, opt, log) {
+  const reports = path.join(work, 'reports');
+  fs.mkdirSync(reports, { recursive: true });
+  const ref = reference(work, opt.reference, log);
+  run('python3', [REALIGN_TOOL, db, '--reference', ref, '--report', path.join(reports, `${name}.realign.json`)], log);
 }
 
 function buildDoor43(work, mod, log) {
@@ -154,7 +186,10 @@ function buildSecondCopy(work, mod, log) {
     const { file } = download(work, sc.module, sc.url, sc.sha256, log);
     const out = path.join(work, 'second', `${sc.module}.db`);
     fs.mkdirSync(path.dirname(out), { recursive: true });
-    if (!fs.existsSync(out)) run(SWORD2BIBLE, ['-i', file, '-o', out], log);
+    if (!fs.existsSync(out)) {
+      run(SWORD2BIBLE, ['-i', file, '-o', out], log);
+      if (sc.realign) realign(work, sc.module, out, sc.realign, log);
+    }
     return out;
   }
   if (sc.kind === 'gutenberg') return download(work, path.basename(sc.url, '.txt'), sc.url, sc.sha256, log).file;
@@ -167,8 +202,10 @@ function main() {
     console.log('Usage: BIBLE_REPO=... node scripts/languages/build.js --work DIR [--only id,id] [--lang es] [--config wave1.json]');
     process.exit(args.help ? 0 : 2);
   }
+  CONFIG = args.config;
   const cfg = JSON.parse(fs.readFileSync(args.config, 'utf8'));
   fs.mkdirSync(path.join(args.work, 'logs'), { recursive: true });
+  for (const name of Object.keys(cfg.references || {})) reference(args.work, name, path.join(args.work, 'logs', 'references.log'));
   const manifest = [];
   let failed = 0;
   for (const mod of cfg.modules) {
