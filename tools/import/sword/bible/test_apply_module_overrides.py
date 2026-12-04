@@ -104,6 +104,15 @@ class ApplyOverridesTest(unittest.TestCase):
         overrides.apply_overrides(self.db, {'columns': {'abbreviation': 'OCCB', 'copyright': 'c'}})
         self.assertEqual(self.row()['module_uuid'], old_uuid)
 
+    def test_explicit_uuid_and_language_win_over_recompute(self):
+        make_db(self.db)
+        fresh = '0b6f2a8e-4c1d-4f7a-9e3b-2d5c8a1f6e90'
+        overrides.apply_overrides(self.db, {'columns': {'abbreviation': 'CUV-S', 'module_uuid': fresh,
+                                                        'language_code': 'zh-Hans'}})
+        row = self.row()
+        self.assertEqual(row['module_uuid'], fresh)
+        self.assertEqual(row['language_code'], 'zh-Hans')
+
     def test_forbidden_text_is_reported(self):
         make_db(self.db, text='Biblica® in a verse')
         problems = overrides.apply_overrides(self.db, {'columns': {'full_name': 'Clean'}, 'forbid_text': ['®']})

@@ -1,0 +1,237 @@
+{
+  "$comment": [
+    "Language wave 1 (task 0245): what goes into each per-language official catalog, where it comes from, and how it is checked.",
+    "Licence evidence for every entry is in the task's licence dossier; licence and attribution columns live in tools/import/sword/data/module-overrides.json (SWORD modules) or come from the Door43 LICENSE (Door43 modules).",
+    "module_uuid: generated once (SWORD Bibles: random v4) or kept from the importer's deterministic rule (Door43: the uuid is embedded in the module's own dictionary links), and recorded in scripts/data/module-uuid-map.json so rebuilds reuse it.",
+    "build.js reads this file; verify-module-report.js reads checks.*; build-catalogs.js reads catalog.*."
+  ],
+  "app_tables": {
+    "synodal": "packages/core/src/Data/Versification/synodal-kjv.json"
+  },
+  "languages": {
+    "es": {
+      "catalog": {
+        "name": "Official Spanish Repository",
+        "abbreviation": "OFFICIAL-ES",
+        "description": "Módulos oficiales en español: Biblias de dominio público o con licencia libre. Official module repository for Spanish."
+      },
+      "starter_pack": {
+        "pack_id": "starter-es",
+        "languages": ["es"],
+        "name": "Paquete inicial en español",
+        "description": "Reina-Valera 1909 con números de Strong y Palabras de Traducción. Spanish starter pack: Reina-Valera 1909 with Strong's numbers, and translationWords.",
+        "version": "1.0.0",
+        "module_ids": ["bible_rv1909", "dictionary_tw_es"]
+      },
+      "locale_sample": {"file": "apps/desktop/locales/es/ui.json", "key": "ui.preferences.themePreviewLine1", "link_key": "ui.preferences.themePreviewLink"}
+    },
+    "pt": {
+      "catalog": {
+        "name": "Official Portuguese Repository",
+        "abbreviation": "OFFICIAL-PT",
+        "description": "Módulos oficiais em português: Bíblias em domínio público ou com licença livre. Official module repository for Portuguese."
+      },
+      "starter_pack": {
+        "pack_id": "starter-pt",
+        "languages": ["pt", "pt-BR", "pt-PT"],
+        "name": "Pacote inicial em português",
+        "description": "Bíblia de Almeida (1911) e Palavras de Tradução. Portuguese starter pack: the Almeida Bible (1911 printing) and translationWords.",
+        "version": "1.0.0",
+        "module_ids": ["bible_almeida1911", "dictionary_tw_pt"]
+      },
+      "locale_sample": {"file": "apps/desktop/locales/pt-BR/ui.json", "key": "ui.preferences.themePreviewLine1", "link_key": "ui.preferences.themePreviewLink"}
+    },
+    "zh-Hans": {
+      "catalog": {
+        "name": "Official Simplified Chinese Repository",
+        "abbreviation": "OFFICIAL-ZH-HANS",
+        "description": "官方简体中文模块库。Official module repository for Simplified Chinese."
+      },
+      "starter_pack": {
+        "pack_id": "starter-zh-hans",
+        "languages": ["zh-Hans", "zh-CN", "zh-SG"],
+        "name": "简体中文入门包",
+        "description": "和合本（简体，神版），附斯特朗编号。Simplified Chinese starter pack: the Chinese Union Version (神 edition) with Strong's numbers.",
+        "version": "1.0.0",
+        "module_ids": ["bible_cuv_s"]
+      },
+      "locale_sample": {"file": "apps/desktop/locales/zh-Hans/ui.json", "key": "ui.preferences.themePreviewLine1", "link_key": "ui.preferences.themePreviewLink"}
+    },
+    "ru": {
+      "catalog": {
+        "name": "Official Russian Repository",
+        "abbreviation": "OFFICIAL-RU",
+        "description": "Официальный репозиторий модулей на русском языке. Official module repository for Russian."
+      },
+      "starter_pack": {
+        "pack_id": "starter-ru",
+        "languages": ["ru"],
+        "name": "Начальный пакет на русском",
+        "description": "Синодальный перевод и Словарь библейских терминов (translationWords). Russian starter pack: the Synodal Bible and translationWords.",
+        "version": "1.0.0",
+        "module_ids": ["bible_rst", "dictionary_tw_ru"]
+      },
+      "locale_sample": {"file": "apps/desktop/locales/ru/ui.json", "key": "ui.preferences.themePreviewLine1", "link_key": "ui.preferences.themePreviewLink"}
+    }
+  },
+  "modules": [
+    {
+      "module_id": "bible_rv1909",
+      "language": "es",
+      "type": "bible",
+      "module_uuid": "a97a8939-8c88-404f-a779-da9aa917c7fe",
+      "source": {
+        "kind": "sword",
+        "module": "spaRV1909eb",
+        "url": "https://ebible.org/sword/zip/spaRV1909eb.zip",
+        "sha256": "0aaf951668346472c599676ffe2e51e119713941a923bcadf327e36622afb8c3",
+        "repo_name": "eBible.org",
+        "repo_url": "https://ebible.org/sword/"
+      },
+      "description": "Reina-Valera 1909, texto de dominio público, con números de Strong. Ortografía de 1909 («á su Hijo»). De eBible.org. — Reina-Valera 1909 (Spanish), public domain, with Strong's numbers; 1909 orthography kept. From eBible.org.",
+      "catalog": {"recommended": true, "tags": ["bible"], "features": ["strongs_numbers", "interlinear"]},
+      "checks": {
+        "searches": ["unigénito", "\"vida eterna\"", "Jehová"],
+        "second_copy": {"kind": "sword", "module": "SpaRV", "url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/SpaRV.zip", "sha256": "fc3b4b16268ff6f2155ea7bebaffe1d339387a4df85fa90b1bb2342348375460", "label": "CrossWire SpaRV 1.x (same edition, different repository)"},
+        "locale_sample": true,
+        "expected_missing_note": "The source breaks 18 chapter endings the Hebrew way (e.g. Num 12:16, 29:40, 1 Sam 23:29), so those KJV verses have no row (task 0220)."
+      }
+    },
+    {
+      "module_id": "bible_rv1865",
+      "language": "es",
+      "type": "bible",
+      "module_uuid": "6d9e2c9a-448a-4e67-8717-d0df55cb53a0",
+      "source": {
+        "kind": "sword",
+        "module": "SpaRV1865",
+        "url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/SpaRV1865.zip",
+        "sha256": "8bd10ab11a415447302fd08796fd46ccce01d64c06ada7174159ef00a21c5596",
+        "repo_name": "CrossWire Bible Society",
+        "repo_url": "https://crosswire.org/sword/"
+      },
+      "description": "Reina-Valera 1865 con arreglos ortográficos (2018). El texto de 1865 es de dominio público; el texto digital de 2018 se publica bajo CC0. — Reina-Valera 1865 (Spanish) with orthographic updates (2018); the 1865 text is public domain and the 2018 digital text is CC0.",
+      "catalog": {"recommended": false, "tags": ["bible"], "features": []},
+      "checks": {
+        "searches": ["unigénito", "\"vida eterna\"", "Jehová"],
+        "second_copy": null,
+        "second_copy_note": "No independent second copy of the 2018 CC0 text was found (CrossWire's module is the only SWORD copy); spot checks list the module text only."
+      }
+    },
+    {
+      "module_id": "dictionary_tw_es",
+      "language": "es",
+      "type": "dictionary",
+      "module_uuid": "5441ded7-c97c-87d8-be76-083fd946521c",
+      "source": {"kind": "door43", "id": "tw-es", "reference_locale": "es"},
+      "description": "Palabras de Traducción (translationWords): definiciones de términos bíblicos clave, nombres y otras palabras, con referencias bíblicas. Fundación Idiomas Puentes, CC BY-SA 4.0. — translationWords in Spanish: key biblical terms, names and other words with Bible references.",
+      "catalog": {"recommended": true, "tags": ["dictionary"], "features": ["strongs_index"]},
+      "checks": {}
+    },
+    {
+      "module_id": "bible_almeida1911",
+      "language": "pt",
+      "type": "bible",
+      "module_uuid": "534673a5-68f1-4bea-b003-8c44b839d94c",
+      "source": {
+        "kind": "sword",
+        "module": "PorAlmeida1911",
+        "url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/PorAlmeida1911.zip",
+        "sha256": "c67fcf72f22a7916b695034f2da48c10e38432463aa6c60f6cb48f992ace5fda",
+        "repo_name": "CrossWire Bible Society",
+        "repo_url": "https://crosswire.org/sword/"
+      },
+      "description": "Bíblia Sagrada traduzida por João Ferreira de Almeida, reimpressão de 1911 da edição de 1900 (Revista e Corrigida, Lisboa), ortografia antiga. Texto em domínio público. — The Almeida Bible (Portuguese), 1911 reprint of the 1900 edition, old orthography; public domain text.",
+      "catalog": {"recommended": true, "tags": ["bible"], "features": []},
+      "checks": {
+        "searches": ["unigenito", "\"vida eterna\"", "pastor"],
+        "second_copy": {"kind": "gutenberg", "url": "https://www.gutenberg.org/cache/epub/62383/pg62383.txt", "label": "Project Gutenberg #62383 (the same 1911 Lisbon printing, proofread transcription)"},
+        "locale_sample": true
+      }
+    },
+    {
+      "module_id": "bible_blivre",
+      "language": "pt",
+      "type": "bible",
+      "module_uuid": "417a2c5b-e086-4190-bfe7-e131875b8aff",
+      "source": {
+        "kind": "sword",
+        "module": "porbr2018eb",
+        "url": "https://ebible.org/sword/zip/porbr2018eb.zip",
+        "sha256": "972acdd54abfe01558ded71679f8b2db74bbf9f0606d92b5c69854d21e027202",
+        "repo_name": "eBible.org",
+        "repo_url": "https://ebible.org/sword/"
+      },
+      "description": "Bíblia Livre (BLIVRE), fevereiro de 2018, atualização da Almeida de 1819 (Textus Receptus), Diego Santos, Mario Sérgio e Marco Teles. Licença Creative Commons Atribuição 3.0 Brasil. — Bíblia Livre (Brazilian Portuguese, 2018), an update of the 1819 Almeida; CC BY 3.0 Brazil.",
+      "catalog": {"recommended": false, "tags": ["bible"], "features": []},
+      "checks": {
+        "searches": ["unigênito", "\"vida eterna\"", "pastor"],
+        "second_copy": {"kind": "sword", "module": "PorBLivre", "url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/PorBLivre.zip", "label": "CrossWire PorBLivre (same work, different repository and build)"}
+      }
+    },
+    {
+      "module_id": "dictionary_tw_pt",
+      "language": "pt",
+      "type": "dictionary",
+      "module_uuid": "621d048b-e24a-841c-b310-7d3d85fef365",
+      "source": {"kind": "door43", "id": "tw-pt", "reference_locale": "pt-BR"},
+      "description": "Palavras de Tradução (translationWords) em português do Brasil: termos bíblicos, nomes e outras palavras. CC BY-SA 4.0. — translationWords in Brazilian Portuguese: key biblical terms, names and other words.",
+      "catalog": {"recommended": true, "tags": ["dictionary"], "features": []},
+      "checks": {}
+    },
+    {
+      "module_id": "bible_cuv_s",
+      "language": "zh-Hans",
+      "type": "bible",
+      "module_uuid": "e79f4b90-8ffc-47fe-9231-ac3774f2ca6a",
+      "source": {
+        "kind": "sword",
+        "module": "ChiUns",
+        "url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/ChiUns.zip",
+        "sha256": "37fcef08bd3b5f42f5d7b8e0a9326075f9f41e6aa39906711b092f105ae4857e",
+        "repo_name": "CrossWire Bible Society",
+        "repo_url": "https://crosswire.org/sword/"
+      },
+      "description": "和合本（1919），简体字，神版，附斯特朗编号和Robinson词形分析。和合本经文属公有领域；斯特朗编号标注由信望爱（FHL）制作，依GNU自由文档许可证发布。— Chinese Union Version (1919), Simplified, 神 edition, with Strong's numbers; text public domain, Strong's tagging by FHL under the GNU FDL.",
+      "catalog": {"recommended": true, "tags": ["bible"], "features": ["strongs_numbers", "interlinear", "morphology"]},
+      "checks": {
+        "searches": ["耶和华", "\"神爱世人\"", "世人"],
+        "second_copy": {"kind": "sword", "module": "cmnCUs889eb", "url": "https://ebible.org/sword/zip/cmnCUs889eb.zip", "label": "eBible cmnCUs889eb (新标点和合本, 1988 punctuation; compared ignoring punctuation and spaces)", "ignore_punctuation": true},
+        "locale_sample": true
+      }
+    },
+    {
+      "module_id": "bible_rst",
+      "language": "ru",
+      "type": "bible",
+      "module_uuid": "47bf7d01-58ff-44b8-b6fb-9c4474627e4d",
+      "source": {
+        "kind": "sword",
+        "module": "RusSynodal",
+        "url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/RusSynodal.zip",
+        "sha256": "b802570e1783c326552b9e810786efe3df4efcd615f28ccf3a86bae27dbc5022",
+        "repo_name": "CrossWire Bible Society",
+        "repo_url": "https://crosswire.org/sword/",
+        "remap": "synodal"
+      },
+      "description": "Синодальный перевод Библии (1876). Нумерация стихов приведена к KJV; номера Синодального перевода показываются приложением. Это издание не включает неканонические книги (Товит, Иудифь, Премудрость Соломона, Сирах, Варух, Послание Иеремии, 1–3 Маккавейские, 2–3 Ездры, Молитва Манассии) и неканонические добавления к Даниилу, Иисусу Навину, Притчам и Псалтири (Пс 151). — Russian Synodal Bible (1876), public domain. Stored in KJV verse numbering; the app shows Synodal numbers. This edition omits the deuterocanonical books (Tobit, Judith, Wisdom, Sirach, Baruch, Letter of Jeremiah, 1–3 Maccabees, 2–3 Esdras, Prayer of Manasseh) and the additions to Daniel, Joshua, Proverbs and the Psalms (Ps 151).",
+      "catalog": {"recommended": true, "tags": ["bible"], "features": []},
+      "checks": {
+        "searches": ["Единородного", "\"жизнь вечную\"", "Пастырь"],
+        "second_copy": {"kind": "sword", "module": "russyn1876eb", "url": "https://ebible.org/sword/zip/russyn1876eb.zip", "sha256": "e3c731dedfe679101ed00c6121c00649bf302faa47dc8452da30a737a37d625b", "label": "eBible russyn1876eb (Synodal 1876, different digitisation)"},
+        "locale_sample": true,
+        "remap_report": true
+      }
+    },
+    {
+      "module_id": "dictionary_tw_ru",
+      "language": "ru",
+      "type": "dictionary",
+      "module_uuid": "56f982ca-d878-8603-b934-7be220f0ca4a",
+      "source": {"kind": "door43", "id": "tw-ru", "reference_locale": "ru", "reference_numbering": "kjv"},
+      "description": "Словарь библейских терминов (translationWords): ключевые термины, имена и другие слова Библии со ссылками на стихи. Ссылки даны в нумерации KJV. CC BY-SA 4.0. — translationWords in Russian: key biblical terms, names and other words with Bible references (KJV numbering, as in the English original).",
+      "catalog": {"recommended": true, "tags": ["dictionary"], "features": ["strongs_index"]},
+      "checks": {}
+    }
+  ]
+}

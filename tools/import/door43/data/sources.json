@@ -206,6 +206,16 @@
    "sha256": "849c5f3892735a18beb887ff24c1feb42fb31b3e2581b7ad4236732bb4e9e1f9"
   },
   {
+   "id": "tw-ru",
+   "kind": "tw",
+   "owner": "ru_gl",
+   "repo": "ru_tw",
+   "tag": "v14.2",
+   "lang": "ru",
+   "door43_lang": "ru",
+   "sha256": "45872035cb35744ce3e83604fefe46249d88d7ed3e023e08a8b7b173ced938e3"
+  },
+  {
    "id": "bible-ar-avd",
    "kind": "bible",
    "owner": "BSOJ",

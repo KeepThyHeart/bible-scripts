@@ -19,14 +19,16 @@ conversion, and it never touches content (`content_sha256` is unchanged).
 Entry fields:
     columns     module_info columns to set: abbreviation, full_name, author,
                 publisher, year_published, description, copyright,
-                license_spdx, license_url, source_url
+                license_spdx, license_url, source_url, module_uuid,
+                language_code, right_to_left
     metadata    keys merged into the module_info.metadata JSON object
                 (e.g. attribution, notices, modifications)
     forbid_text strings that must not appear in any module_info text field or
                 in bible_verse.text after the overrides (a trademark guard);
                 the script exits 1 if one does
 
-When `abbreviation` changes, `module_uuid` is recomputed with the converter's
+An explicit `module_uuid` (a fresh identity recorded once, task 0245) is
+set as given. Otherwise, when `abbreviation` changes, `module_uuid` is recomputed with the converter's
 own rule (sha256 of "urn:bible-module:v0.1:bible:<abbreviation>:<language>"),
 so two modules that shared a SWORD abbreviation get distinct identities.
 """
@@ -40,7 +42,8 @@ import sys
 DEFAULT_OVERRIDES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'module-overrides.json')
 
 COLUMNS = ('abbreviation', 'full_name', 'author', 'publisher', 'year_published', 'description',
-           'copyright', 'license_spdx', 'license_url', 'source_url')
+           'copyright', 'license_spdx', 'license_url', 'source_url',
+           'module_uuid', 'language_code', 'right_to_left')
 TEXT_FIELDS = ('abbreviation', 'full_name', 'author', 'publisher', 'description', 'copyright',
                'license_spdx', 'license_url', 'source_url', 'metadata')
 
@@ -83,7 +86,7 @@ def apply_overrides(db_path, entry, module_name=None):
             sets = ', '.join(f'{c} = ?' for c in cols)
             con.execute(f'UPDATE module_info SET {sets} WHERE info_id = 1', list(cols.values()))
 
-        if 'abbreviation' in cols and cols['abbreviation'] != row['abbreviation']:
+        if 'abbreviation' in cols and cols['abbreviation'] != row['abbreviation'] and 'module_uuid' not in cols:
             new_uuid = deterministic_uuid(f"{(row['module_type'] if 'module_type' in row.keys() else None) or 'bible'}:{cols['abbreviation'].lower()}:{row['language_code'].lower()}")
             con.execute('UPDATE module_info SET module_uuid = ? WHERE info_id = 1', (new_uuid,))
 

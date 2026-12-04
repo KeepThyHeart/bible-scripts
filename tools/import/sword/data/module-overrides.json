@@ -357,18 +357,19 @@
     "author": "Diego Santos, Mario Sérgio, Marco Teles",
     "year_published": 2018,
     "description": "Bíblia Livre, Brazilian Portuguese, updated from the 1819 Almeida (Textus Receptus). CC BY. Work in progress: cite the version date.",
-    "copyright": "Copyright © 2018 Diego Santos, Mario Sérgio, e Marco Teles. Creative Commons Atribuição 4.0 Brasil.",
-    "license_spdx": "CC-BY-4.0",
+    "copyright": "Copyright © 2018 Diego Santos, Mario Sérgio, e Marco Teles. Creative Commons Atribuição 3.0 Brasil.",
+    "license_spdx": "CC-BY-3.0",
     "source_url": "https://ebible.org/sword/zip/porbr2018eb.zip",
-    "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    "license_url": "https://creativecommons.org/licenses/by/3.0/br/"
    },
    "metadata": {
-    "attribution": "Bíblia Livre, fevereiro de 2018 (eBible build 2022-03-08), Diego Santos, Mario Sérgio, Marco Teles. http://sites.google.com/site/biblialivre/ . Licença Creative Commons Atribuição 4.0 Brasil.",
+    "attribution": "Bíblia Livre, fevereiro de 2018 (eBible build 2022-03-08), Diego Santos, Mario Sérgio, Marco Teles. http://sites.google.com/site/biblialivre/ . Licença Creative Commons Atribuição 3.0 Brasil.",
     "modifications": "Converted from the SWORD module porbr2018eb to the Bible app module format. Footnotes and cross-reference notes are not carried over; verse numbering is mapped to KJV English where the source differs.",
     "notices": [
      "Reprodução permitida desde que devidamente mencionados fonte e autores. Where space is short, cite as BLIVRE. Changes to the text must be indicated."
     ],
-    "conf_licence_claim": "The eBible .conf says \"Free non-commercial distribution\"; this contradicts the work's copyright page (CC BY), which governs."
+    "conf_licence_claim": "The eBible .conf says \"Free non-commercial distribution\"; this contradicts the work's copyright page (CC BY), which governs.",
+    "licence_note": "The work's own copyright page states Creative Commons Atribuição 3.0 Brasil (task 0245 dossier); CrossWire PorBLivre says the same. SPDX has no id for the Brazil port, so license_spdx is CC-BY-3.0 and license_url points at the 3.0 BR deed. Task 0220 had recorded 4.0."
    }
   },
   "PorRecebida": {
@@ -405,6 +406,24 @@
     "notices": [
      "Made available under the Creative Commons Attribution-ShareAlike 4.0 licence. Changes made: format conversion only."
     ]
+   }
+  },
+  "RusSynodal": {
+   "columns": {
+    "abbreviation": "RST",
+    "full_name": "Синодальный перевод (1876) — Russian Synodal Bible",
+    "author": "Святейший Правительствующий Синод (Синодальный перевод)",
+    "publisher": "",
+    "year_published": 1876,
+    "copyright": "Public domain",
+    "license_spdx": "PD",
+    "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "source_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/RusSynodal.zip"
+   },
+   "metadata": {
+    "attribution": "Russian Synodal Bible (1876), public domain. CrossWire SWORD module RusSynodal 1.9.1, text source http://www.rbo.ru/ or http://www.patriarchia.ru/bible/mf .",
+    "modifications": "Converted from the SWORD module RusSynodal to the Bible app module format. Verse numbering is remapped from Synodal to KJV English with the app's synodal-kjv.json; Synodal numbers are shown by the app (display_versification). Deuterocanonical books and additions are not stored. Psalm titles that the source keeps as chapter intros are stored as psalm_title headings.",
+    "conf_licence_claim": "The CrossWire .conf says DistributionLicense=Public Domain."
    }
   }
  }
