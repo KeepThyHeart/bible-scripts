@@ -775,6 +775,10 @@ namespace SwordCommon {
         //  anything between    -> a mid-verse break, not expressible per verse
         int lastParagraphMarkerAt = -1;
 
+        // Start words of <l type="selah"> lines; each becomes a
+        // musical_direction span over its line once the lines are known.
+        std::vector<int> selahLineStarts;
+
         // Emit the pending word, separated from the previous one by a single
         // space. This normalisation is what makes span offsets addressable:
         // splitting result.text on ' ' yields exactly result.wordCount words.
@@ -828,8 +832,9 @@ namespace SwordCommon {
                     result.block.lines.push_back({it->level, it->start, endWord});
                 }
                 openLines.erase(std::next(it).base());
-                return;
+                return true;
             }
+            return false;
         };
 
         auto closeSpan = [&](const std::string& element, const std::string& eid) {
@@ -1006,12 +1011,18 @@ namespace SwordCommon {
                     // (3) bare, id-less break markers `<l/>` that simply split
                     // the surrounding prose into lines (NETfree/NETtext).
                     if (!eid.empty()) {
-                        closeOpenLine(eid);
+                        // An end milestone with no line open here closes a line
+                        // that began in the previous verse: this verse's words
+                        // so far are that line's continuation.
+                        if (!closeOpenLine(eid) && result.block.lines.empty()
+                            && result.wordCount > 0) {
+                            result.block.lines.push_back({parseLineLevel(body), 0, result.wordCount - 1});
+                        }
                     } else if (closing) {
                         closeOpenLine("");
                     } else {
                         if (attrContains(type, "selah")) {
-                            result.block.selah = true;
+                            selahLineStarts.push_back(result.wordCount);
                         }
                         const int level = parseLineLevel(body);
                         if (!sid.empty()) {
@@ -1065,7 +1076,7 @@ namespace SwordCommon {
                     }
                 } else if (name == "seg") {
                     if (attrContains(type, "selah")) {
-                        result.block.selah = true;
+                        spanType = "musical_direction";
                     }
                     // Alternate readings: <seg type="x-variant" subType="x-2">.
                     // libsword shows only the primary reading (x-1) by default
@@ -1167,6 +1178,25 @@ namespace SwordCommon {
                     if (innerEnd != 0) {
                         decoded = inner;
                         next += innerEnd - 1;
+                    }
+                }
+                if (next != i && decoded == "<") {
+                    // Escaped tag-shaped debris that is not real markup, such
+                    // as the "&lt;WAHb&gt;" placeholder in ChiUn/ChiUns Joshua
+                    // 24:14: drop the whole token, name included. Only an
+                    // optional '/', a letter and up to 24 name characters
+                    // followed by "&gt;" count, so prose like "1 &lt; 2" is
+                    // handled by the bracket rule below.
+                    size_t j = next;
+                    if (j < osis.size() && osis[j] == '/') j++;
+                    const size_t nameStart = j;
+                    while (j < osis.size() && (std::isalnum(static_cast<unsigned char>(osis[j]))
+                                               || osis[j] == ':' || osis[j] == '-' || osis[j] == '_')) j++;
+                    if (j > nameStart && j - nameStart <= 24
+                        && std::isalpha(static_cast<unsigned char>(osis[nameStart]))
+                        && osis.compare(j, 4, "&gt;") == 0) {
+                        i = j + 4;
+                        continue;
                     }
                 }
                 if (next != i) {
@@ -1308,6 +1338,19 @@ namespace SwordCommon {
                       return a.end < b.end;
                   });
 
+        for (const int start : selahLineStarts) {
+            for (const PoetryLine& line : result.block.lines) {
+                if (line.start == start) {
+                    FormatSpan span;
+                    span.type = "musical_direction";
+                    span.start = line.start;
+                    span.end = line.end;
+                    result.spans.push_back(span);
+                    break;
+                }
+            }
+        }
+
         // Normalise the heading: collapse whitespace, trim.
         {
             std::string heading;
@@ -1398,11 +1441,6 @@ namespace SwordCommon {
             if (!result.block.heading.empty()) {
                 if (!first) json << ",";
                 json << "\"heading\":\"" << jsonEscape(result.block.heading) << "\"";
-                first = false;
-            }
-            if (result.block.selah) {
-                if (!first) json << ",";
-                json << "\"selah\":true";
                 first = false;
             }
             json << "}";

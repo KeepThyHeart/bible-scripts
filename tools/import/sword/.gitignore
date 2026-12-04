@@ -28,3 +28,4 @@ bible_*.db
 probe/sword-probe
 __pycache__/
 provenance_test
+common/test_parse_osis

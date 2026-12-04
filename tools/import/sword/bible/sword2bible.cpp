@@ -170,7 +170,6 @@ static SwordCommon::OsisVerseResult mergeVerseResults(const SwordCommon::OsisVer
     // heading wins.
     merged.block.paragraphStart = first.block.paragraphStart;
     merged.block.heading = first.block.heading.empty() ? second.block.heading : first.block.heading;
-    merged.block.selah = first.block.selah || second.block.selah;
 
     // Only a marker after the LAST word still points at the next verse.
     merged.trailingParagraphMarker = second.trailingParagraphMarker;

@@ -332,15 +332,15 @@ void test_parseOsisVerse_no_lines_when_source_has_none() {
 }
 
 void test_parseOsisVerse_escaped_angle_bracket_dropped() {
-    // LEB ships stray markup double-escaped ("&lt;block&gt;"); libsword's own
-    // plain-text fallback strips just the delimiters and keeps "block" as
-    // plain text, and bible_verse.text MUST NOT contain '<' or '>'.
+    // LEB ships stray markup double-escaped ("&lt;block&gt;"), ChiUn a
+    // "&lt;WAHb&gt;" placeholder. A tag-shaped token is debris, not text: it is
+    // dropped whole. bible_verse.text MUST NOT contain '<' or '>'.
     const std::string osis =
         "To the brothers in Antioch and Syria and Cilicia. &lt;block&gt; Greetings!";
     const OsisVerseResult r = parseOsisVerse(osis);
     CHECK(r.text.find('<') == std::string::npos);
     CHECK(r.text.find('>') == std::string::npos);
-    CHECK(r.text.find("block") != std::string::npos);
+    CHECK(r.text == "To the brothers in Antioch and Syria and Cilicia. Greetings!");
 }
 
 void test_parseOsisVerse_backslash_marker_any_case_stripped() {

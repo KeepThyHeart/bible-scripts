@@ -137,16 +137,14 @@ namespace SwordCommon {
      *                                source that marks poetry without marking
      *                                individual lines)
      *   heading          \d / \s    (e.g. Psalm superscriptions)
-     *   selah            \qs
      */
     struct BlockInfo {
         bool paragraphStart = false;
         std::vector<PoetryLine> lines;
         std::string heading;
-        bool selah = false;
 
         bool isEmpty() const {
-            return !paragraphStart && lines.empty() && heading.empty() && !selah;
+            return !paragraphStart && lines.empty() && heading.empty();
         }
     };
 

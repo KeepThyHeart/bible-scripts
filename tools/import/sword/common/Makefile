@@ -34,12 +34,16 @@ $(TEST_TARGET): selftest.cpp $(LIBRARY)
 	$(CXX) $(CXXFLAGS) -DSELFTEST_SCHEMA_JS='"$(abspath ../../../../scripts/lib/schema.js)"' \
 		-o $(TEST_TARGET) selftest.cpp $(LIBRARY) $(TEST_LDFLAGS)
 
-test: $(TEST_TARGET) provenance_test
+test: $(TEST_TARGET) provenance_test test_parse_osis
 	./$(TEST_TARGET)
 	./provenance_test
+	./test_parse_osis
 
 clean:
-	rm -f $(OBJECTS) $(LIBRARY) $(TEST_TARGET) provenance_test
+	rm -f $(OBJECTS) $(LIBRARY) $(TEST_TARGET) provenance_test test_parse_osis
 
 provenance_test: provenance_test.cpp $(LIBRARY)
 	$(CXX) $(CXXFLAGS) -o $@ provenance_test.cpp $(LIBRARY) $(TEST_LDFLAGS)
+
+test_parse_osis: test_parse_osis.cpp $(LIBRARY)
+	$(CXX) $(CXXFLAGS) -o $@ test_parse_osis.cpp $(LIBRARY) $(TEST_LDFLAGS)

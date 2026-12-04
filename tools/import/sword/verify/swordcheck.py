@@ -289,8 +289,8 @@ KEY_VERSES = [
 ]
 
 SPAN_TYPES = {'divine_name', 'supplied', 'words_of_christ', 'emphasis', 'quotation',
-              'transliteration'}
-BLOCK_KEYS = {'paragraph_start', 'lines', 'heading', 'heading_kind', 'selah'}
+              'transliteration', 'musical_direction'}
+BLOCK_KEYS = {'paragraph_start', 'lines', 'heading', 'heading_kind'}
 
 # ---------------------------------------------------------------------------
 # Text hygiene: patterns that must not appear in clean canonical text.
