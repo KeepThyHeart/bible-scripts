@@ -401,6 +401,20 @@ namespace SwordCommon {
     std::string stripMarkupClean(const std::string& text);
 
     /**
+     * Like stripMarkupClean, but keeps the markup's line structure: <br>/<lb> become
+     * newlines and <p>, </p> and SWORD's <!P> paragraph breaks; newlines in the source text are
+     * hard wraps and become spaces. Runs of blank lines become one, ends trimmed.
+     * For dictionary entries, whose senses are separated only by line breaks.
+     *
+     * joinHardWraps: some modules (the Daily devotional) end every printed line
+     * with <br>. A paragraph whose lines (bar the last) are all 30-80
+     * characters long, and no more than half of whose lines after the first
+     * start with a capital, is then rejoined with spaces. Other line breaks (a
+     * verse above its reference, hymn lines) are kept.
+     */
+    std::string stripMarkupKeepBreaks(const std::string& text, bool joinHardWraps = false);
+
+    /**
      * Count words in text
      */
     int countWords(const std::string& text);

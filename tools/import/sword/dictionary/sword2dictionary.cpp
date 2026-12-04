@@ -465,8 +465,8 @@ bool convertEntries(SWModule* module) {
 
         // Skip empty entries
         if (!SwordCommon::trim(text).empty() && !entryKey.empty()) {
-            // Strip markup and normalise whitespace for the definition.
-            const std::string definition = SwordCommon::stripMarkupClean(text);
+            // Strip markup but keep line breaks: they separate the senses.
+            const std::string definition = SwordCommon::stripMarkupKeepBreaks(text);
 
             if (!definition.empty()) {
                 if (!insertEntry(entryKey, entryKey, definition)) {

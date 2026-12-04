@@ -2254,6 +2254,57 @@ namespace SwordCommon {
         return clean;
     }
 
+    std::string stripMarkupKeepBreaks(const std::string& text, bool joinHardWraps) {
+        // Source newlines carry no meaning (some modules hard-wrap their
+        // text); only the markup below does.
+        std::string marked;
+        marked.reserve(text.size());
+        for (char c : text) marked += (c == '\r' || c == '\n' || c == '\t') ? ' ' : c;
+        marked = std::regex_replace(marked,
+            std::regex("<(br|lb)\\b[^>]*>", std::regex::icase), "\n");
+        marked = std::regex_replace(marked,
+            std::regex("<!?/?p\\b[^>]*>", std::regex::icase), "\n\n");  // <!P>: SWORD's paragraph marker
+        // stripMarkupClean flattens newlines, so clean each line on its own.
+        std::vector<std::string> lines;
+        {
+            std::string line;
+            std::istringstream in(marked);
+            while (std::getline(in, line)) lines.push_back(stripMarkupClean(line));
+        }
+        // Group the lines into paragraphs (separated by blank lines).
+        std::vector<std::vector<std::string>> paragraphs;
+        bool newParagraph = true;
+        for (const std::string& line : lines) {
+            if (line.empty()) { newParagraph = true; continue; }
+            if (newParagraph) paragraphs.emplace_back();
+            paragraphs.back().push_back(line);
+            newParagraph = false;
+        }
+        std::string out;
+        for (const auto& para : paragraphs) {
+            bool wrapped = false;
+            if (joinHardWraps && para.size() >= 2) {
+                wrapped = true;
+                for (size_t i = 0; i + 1 < para.size(); i++) {
+                    const size_t len = para[i].size();
+                    if (len < 30 || len > 80) { wrapped = false; break; }
+                }
+                // Wrapped prose mostly continues in lower case; verse lines
+                // (hymns) start with capitals and keep their breaks.
+                size_t capitalStarts = 0;
+                for (size_t i = 1; i < para.size(); i++)
+                    if (std::isupper(static_cast<unsigned char>(para[i][0]))) capitalStarts++;
+                if (capitalStarts * 2 > para.size() - 1) wrapped = false;
+            }
+            if (!out.empty()) out += "\n\n";
+            for (size_t i = 0; i < para.size(); i++) {
+                if (i) out += wrapped ? " " : "\n";
+                out += para[i];
+            }
+        }
+        return out;
+    }
+
     /**
      * Count words in text
      */

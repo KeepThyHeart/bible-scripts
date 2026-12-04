@@ -460,8 +460,9 @@ bool convertEntries(SWModule* module) {
             // Extract date label (could be "01.01" or "January 1" depending on module)
             std::string dateLabel = extractDateLabel(keyText);
 
-            // Strip markup and normalise whitespace for the content
-            std::string content = SwordCommon::stripMarkupClean(text);
+            // Strip markup but keep paragraph and line breaks; rejoin
+            // hard-wrapped lines (the Daily devotional breaks every line).
+            std::string content = SwordCommon::stripMarkupKeepBreaks(text, true);
 
             sortOrder++;
 
