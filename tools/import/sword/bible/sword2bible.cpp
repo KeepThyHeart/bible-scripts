@@ -304,6 +304,12 @@ private:
     // before (deterministicUuid()).
     std::string uuidOverride;
 
+    // --source-numbering: keep the SOURCE versification's verse ids (no
+    // translation to KJV) and keep verse 0 (chapter intros: Psalm titles in
+    // Synodal) as id b*1e6+c*1e3. The output is an INTERMEDIATE file for a
+    // table-driven remap (remap-versification.py), never a publishable module.
+    bool sourceNumbering = false;
+
     int interlinearCount = 0;
 
 public:
@@ -324,6 +330,10 @@ public:
 
     void setUuidOverride(const std::string& uuid) {
         uuidOverride = uuid;
+    }
+
+    void setSourceNumbering(bool on) {
+        sourceNumbering = on;
     }
 
     bool isBookInRange(int bookNumber) const {
@@ -636,6 +646,12 @@ private:
         // dropped by the canon filter while its 66 canonical books use KJV
         // numbering.
         // ---------------------------------------------------------------
+        if (sourceNumbering) {
+            std::cout << "    Versification: keeping the source numbering ('"
+                      << moduleInfo.sourceVersification << "', verse 0 included);"
+                      << " intermediate file for remap-versification.py" << std::endl;
+            return true;
+        }
         const std::string vers = SwordCommon::toLower(moduleInfo.sourceVersification);
         const bool kjvCompatible = vers.empty() || vers == "kjv" || vers == "kjva";
         // A system identical to a mapped one in all 66 canonical books is
@@ -1153,7 +1169,7 @@ private:
         std::set<int64_t> seenVerses;
 
         (*vk) = sword::TOP;
-        vk->setIntros(false);
+        vk->setIntros(sourceNumbering);
         vk->popError();
 
         int iterations = 0;
@@ -1211,7 +1227,7 @@ private:
 
             const int chapter = vk->getChapter();
             const int verse = vk->getVerse();
-            if (chapter <= 0 || verse <= 0) {
+            if (chapter <= 0 || verse < 0 || (verse == 0 && !sourceNumbering)) {
                 (*vk)++;
                 continue;
             }
@@ -1626,7 +1642,8 @@ private:
                  << "\"linked_verses_skipped\":" << linkedSkipCount << ","
                  << "\"latin1_entries_transcoded\":" << latin1TranscodedCount << ","
                  << "\"sword_declared_versification\":\"" << SwordCommon::jsonEscape(declaredVersification) << "\","
-                 << "\"versification_override\":\"" << SwordCommon::jsonEscape(versificationOverride) << "\",";
+                 << "\"versification_override\":\"" << SwordCommon::jsonEscape(versificationOverride) << "\","
+                 << (sourceNumbering ? "\"intermediate_source_numbering\":true," : "");
 
         metaJson << "\"source_books\":[";
         bool first = true;
@@ -1912,6 +1929,10 @@ void printUsage(const char* programName) {
     std::cout << "                 tools/import/sword/data/versification-overrides.json." << std::endl;
     std::cout << "  --codec none   Only 'none' is valid here: Bible verse text is never" << std::endl;
     std::cout << "                 compressed (design §3.4). Accepted for a uniform CLI." << std::endl;
+    std::cout << "  --source-numbering" << std::endl;
+    std::cout << "                 Keep the source versification's own verse ids (verse 0 =" << std::endl;
+    std::cout << "                 chapter intro/title included). Writes an INTERMEDIATE file" << std::endl;
+    std::cout << "                 for remap-versification.py; not a publishable module." << std::endl;
     std::cout << "  --uuid UUID    Reuse this module_uuid instead of minting a fresh one" << std::endl;
     std::cout << "                 (reconversion; see scripts/data/module-uuid-map.json)." << std::endl;
     std::cout << "  --help, -h     Show this help message" << std::endl;
@@ -1951,6 +1972,7 @@ int main(int argc, char* argv[]) {
     std::string outputFile;
     std::string rangeStr;
     bool allowVersification = false;
+    bool sourceNumbering = false;
     std::string versificationOverride;
     std::string codec = SwordCommon::CODEC_NONE;
     std::string uuidOverride;
@@ -1973,6 +1995,8 @@ int main(int argc, char* argv[]) {
                 std::cerr << "Error: --uuid requires a value" << std::endl;
                 return 1;
             }
+        } else if (arg == "--source-numbering") {
+            sourceNumbering = true;
         } else if (arg == "--allow-versification") {
             allowVersification = true;
         } else if (arg == "--versification") {
@@ -2042,6 +2066,7 @@ int main(int argc, char* argv[]) {
     converter.setAllowForeignVersification(allowVersification);
     converter.setVersificationOverride(versificationOverride);
     converter.setUuidOverride(uuidOverride);
+    converter.setSourceNumbering(sourceNumbering);
 
     // Set book range filter if specified
     if (!rangeStr.empty()) {
