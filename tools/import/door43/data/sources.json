@@ -276,6 +276,66 @@
    "note": "NT only",
    "allow_unmapped": true,
    "allow_unmapped_reason": "source has misplaced verses (Mark 9:51, Mark 10:53 do not exist); dropped and reported"
+  },
+  {
+   "id": "tq-es",
+   "kind": "tq",
+   "owner": "es-419_gl",
+   "repo": "es-419_tq",
+   "tag": "v38",
+   "lang": "es",
+   "door43_lang": "es-419",
+   "sha256": "3232e2cec7c9198afd4712bc21445930bf1e16440efe65d81ca4ff9d7a83b990"
+  },
+  {
+   "id": "obs-es",
+   "kind": "obs",
+   "owner": "es-419_gl",
+   "repo": "es-419_obs",
+   "tag": "v2",
+   "lang": "es",
+   "door43_lang": "es-419",
+   "sha256": "c26c0d53a61db6f877e0a2062d0973f8446a806a20b11f84aacd4b993f08f4f8"
+  },
+  {
+   "id": "tn-ru",
+   "kind": "tn",
+   "owner": "ru_gl",
+   "repo": "ru_tn",
+   "tag": "v60.1",
+   "lang": "ru",
+   "door43_lang": "ru",
+   "sha256": "f74d13642f45c2af41d0859f39ddf1c2727e730c8db58d37505d90fe9245a997"
+  },
+  {
+   "id": "tq-ru",
+   "kind": "tq",
+   "owner": "BSA",
+   "repo": "ru_tq",
+   "tag": "v1.0.1",
+   "lang": "ru",
+   "door43_lang": "ru",
+   "sha256": "5e631a901f2d722c31263767098f58f185731d78ccef0df4882f8492f8764475"
+  },
+  {
+   "id": "obs-ru",
+   "kind": "obs",
+   "owner": "ru_gl",
+   "repo": "ru_obs",
+   "tag": "v9",
+   "lang": "ru",
+   "door43_lang": "ru",
+   "sha256": "c38978d7be60f846db9a807712a6bb436900e8c2c00ec3c2d3fe1e581b1a91d2"
+  },
+  {
+   "id": "obs-zh",
+   "kind": "obs",
+   "owner": "Door43-Catalog",
+   "repo": "zh_obs",
+   "tag": "v8.3",
+   "lang": "zh-Hans",
+   "door43_lang": "zh",
+   "sha256": "30b7444163ee0af762df9ebf9fbe2981c564dc3ca885c7881b201b75b386de54"
   }
  ]
 }
