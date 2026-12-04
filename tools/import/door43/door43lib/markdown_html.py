@@ -21,8 +21,9 @@ _PH_RE = re.compile("(\\d+)")
 
 
 def unescape_tsv(s):
-    """Turn the literal two-character escape \\n of TSV cells into newlines."""
-    return s.replace("\\n", "\n")
+    """Turn the literal two-character escape \\n of TSV cells into newlines;
+    drop the literal \\r some sources (ru tN) leave before it."""
+    return s.replace("\\r", "").replace("\\n", "\n")
 
 
 def _esc(s):
@@ -200,9 +201,15 @@ def _list(lines, i):
     return "<%s>%s</%s>" % (tag, "".join(items), tag), i
 
 
+_FONT_RE = re.compile(r"</?font\b[^>]*>", re.I)
+
+
 def render(md):
     """Render Markdown text to the HTML subset; blocks are newline-joined."""
     if not md:
         return ""
+    # Pasted word-processor markup (zh OBS front matter): <font ...> wrappers,
+    # often malformed, carry no content.
+    md = _FONT_RE.sub("", md)
     lines = md.replace("\r\n", "\n").replace("\r", "\n").split("\n")
     return "\n".join(h for _, h in _blocks(lines))

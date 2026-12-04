@@ -8,6 +8,7 @@ zip and rejects any member whose path contains ``..`` or starts with ``/``.
 import hashlib
 import json
 import os
+import unicodedata
 import urllib.request
 import zipfile
 
@@ -154,7 +155,9 @@ class Archive:
         return self._zip.read(self.root + n)
 
     def read_text(self, name, encoding='utf-8'):
-        return self.read(name).decode(encoding)
+        # Modules store Unicode NFC (module format); some sources (ru tN/tQ)
+        # carry decomposed letters such as и + U+0306 for й.
+        return unicodedata.normalize('NFC', self.read(name).decode(encoding))
 
     def manifest(self, name='manifest.yaml'):
         return manifest_lite.load_manifest(self.read_text(name))
