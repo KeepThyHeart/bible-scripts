@@ -5,9 +5,9 @@ Tooling for adding the official catalogs of a new content language (task 0245: w
 | file | what it does |
 |---|---|
 | `wave1.json` | The wave: languages (catalog name, starter pack, locale sample), modules (sha256-pinned source, uuid, description, checks), and the published English modules used as references. |
-| `build.js` | Downloads and converts every module: `sword2bible` (with `--uuid` and `--source-repo`), the Synodal remap and its libsword cross-check, `realign-by-strongs.py`, `apply-module-overrides.py`; Door43 modules with `door43.py` and `link-references.js`. Also fetches the second copies and the English references. |
-| `link-references.js` | Turns Bible references written in a non-English dictionary or commentary into `scripture-link` anchors and `verse_link` rows, with the app's reference engine for that language; lists what it could not resolve. |
-| `verify-module.js` | One Markdown report per module: app validator and desktop install gate, coverage, verse alignment against the KJV, text sanity, spot checks against a second copy (7 fixed + 13 seeded random verses, John 3:16 against the locale sample), Strong's, links, search smoke test with `ensureModuleKeywordIndexes`, round trip. |
+| `build.js` | Downloads and converts every module: `sword2bible` (with `--uuid` and `--source-repo`), the Synodal remap and its libsword cross-check, `realign-by-strongs.py`, `drop-verses.py` (source junk rows), `apply-module-overrides.py`; Door43 modules with `door43.py` (a language at a time, so tN/tQ/OBS link to its tW) and `link-references.js`; Wikisource books with `tools/import/wikisource/wikisource.py` (pinned revisions) and `link-references.js --numbering synodal` for Russian texts. Also fetches the second copies and the English references. |
+| `link-references.js` | Turns Bible references written in a non-English dictionary, commentary or book into `scripture-link` anchors and `verse_link` rows, with the app's reference engine for that language; `--numbering synodal --table` maps Synodal-numbered references to KJV ids; lists what it could not resolve. |
+| `verify-module.js` | One Markdown report per module: app validator and desktop install gate, coverage, verse alignment against the KJV, text sanity, spot checks against a second copy (SWORD, USFM, Gutenberg or the publisher's per-chapter web pages; 7 fixed + 13 seeded random verses, John 3:16 against the locale sample), Strong's, links, search smoke test with `ensureModuleKeywordIndexes`, round trip. Bibles get every check; dictionaries, commentaries, books and quizzes get format, coverage, text sanity, links and round trip. |
 | `build-catalogs.js` | Unsigned `modules/<lang>/catalog.json` with its starter pack, gzip payloads, the `.biblepack` (the app's `scripts/build-module-pack.js`), and `index.json` listing every catalog, English included. |
 | `verify-catalog.js` | One report per catalog plus `index.md`: `parseCatalogIndex`, the CatalogModule fields, checksums, sizes, format and content digests, licence fields, sample text, unique abbreviations and uuids across all catalogs, `parseStarterPacks`, and the `.biblepack` contents. |
 | `lib/app.js` | Loads `@bible/core`, the desktop install gate (TypeScript, transpiled), better-sqlite3 and the app's TypeScript helpers from `BIBLE_REPO`. |
@@ -15,6 +15,8 @@ Tooling for adding the official catalogs of a new content language (task 0245: w
 Converters touched for wave 1 (all in `tools/import/sword/`): `sword2bible --source-numbering`, `remap-versification.py` (Synodal → KJV with the app's `synodal-kjv.json`, and the libsword cross-check), `realign-by-strongs.py`, per-element glosses for Chinese in `common/sword_common.cpp`, and `apply-module-overrides.py` taking `module_uuid`/`language_code`.
 
 ## Rebuild
+
+Round 2 (thread 03-me) added Door43 translationNotes/Questions/Open Bible Stories, the NVA and Open CCB Bibles and two Bunyan books from Wikisource; the steps are the same. Wikisource sources are pinned by revision id in `tools/import/wikisource/data/sources.json` (`wikisource.py pin <id>` re-pins after a deliberate update).
 
 ```bash
 # 1. A Bible checkout with @bible/core built (read only; a git archive copy is fine)
@@ -55,10 +57,10 @@ s.socket = c.wrap_socket(s.socket, server_side=True); s.serve_forever()
 PY
 cd $W/bible-app && NODE_EXTRA_CA_CERTS=$W/tls/cert.pem node scripts/init/index.js --target=web \
   --data-dir=$W/install --modules-dir=$W/install/modules --catalog=https://127.0.0.1:8765/ \
-  --select=RV1909,RV1865,TW-ES,ALMEIDA1911,BLIVRE,TW-PT,CUV-S,RST,TW-RU --yes
+  --select=RV1909,RV1865,TW-ES,OBS-ES,TN-ES,TQ-ES,ALMEIDA1911,BLIVRE,TW-PT,NVA,TN-PT,TQ-PT,OBS-PT,RST,TW-RU,TN-RU,TQ-RU,OBS-RU,PILGRIM-RU,HOLYWAR-RU,CUV-S,OBS-ZH,OCCB-S --yes
 ```
 
-It reports the index and every catalog as UNSIGNED (expected until Peter signs them), downloads each payload, checks its checksum, registers it in `main.db` and builds its keyword index.
+It reports the index and every catalog as UNSIGNED (expected until Peter signs them), downloads each payload, checks its checksum, registers it in `main.db` and builds its keyword index. Round 2 (2026-12-04): all 23 modules registered.
 
 ## Adding a language
 
