@@ -14,6 +14,8 @@
  *           [realign: realign-by-strongs.py against the KJV's Strong's numbers]
  *           -> apply-module-overrides.py (module-overrides.json entry + this file's identity)
  *   door43  door43.py fetch + build -> apply-module-overrides.py -> link-references.js
+ *   wikisource  wikisource.py build (pinned revisions) -> apply-module-overrides.py ->
+ *           link-references.js [--numbering synodal for texts citing the Synodal Bible]
  *
  * Output: DIR/modules/<lang>/<module_id>.db, logs in DIR/logs/, remap and link
  * reports in DIR/reports/. Second copies for verification are downloaded to
@@ -36,9 +38,11 @@ const SWORD2BIBLE = path.join(SWORD, 'bible', 'sword2bible');
 const OVERRIDES_TOOL = path.join(SWORD, 'bible', 'apply-module-overrides.py');
 const REMAP_TOOL = path.join(SWORD, 'bible', 'remap-versification.py');
 const REALIGN_TOOL = path.join(SWORD, 'bible', 'realign-by-strongs.py');
+const DROP_TOOL = path.join(SWORD, 'bible', 'drop-verses.py');
 const OVERRIDES = path.join(SWORD, 'data', 'module-overrides.json');
 const DOOR43 = path.join(ROOT, 'tools', 'import', 'door43', 'door43.py');
 const LINKER = path.join(__dirname, 'link-references.js');
+const WIKISOURCE = path.join(ROOT, 'tools', 'import', 'wikisource', 'wikisource.py');
 let CONFIG = path.join(__dirname, 'wave1.json');
 
 function parseArgs(argv) {
@@ -88,7 +92,7 @@ function overrideEntry(mod, swordName) {
   const all = JSON.parse(fs.readFileSync(OVERRIDES, 'utf8')).modules;
   const base = (swordName && all[swordName]) || {};
   const entry = JSON.parse(JSON.stringify(base));
-  entry.columns = { ...(entry.columns || {}), module_uuid: mod.module_uuid, language_code: mod.language, right_to_left: 0 };
+  entry.columns = { ...(entry.columns || {}), ...(mod.columns || {}), module_uuid: mod.module_uuid, language_code: mod.language, right_to_left: 0 };
   if (mod.description) entry.columns.description = mod.description;
   entry.metadata = { ...(entry.metadata || {}), ...(mod.metadata || {}) };
   return entry;
@@ -127,6 +131,10 @@ function buildSword(work, mod, log) {
     run(SWORD2BIBLE, ['-i', zip, '-o', out, ...repoArgs], log);
   }
   if (s.realign) realign(work, mod.module_id, out, s.realign, log);
+  if (s.drop_verses) {
+    const dv = s.drop_verses;
+    run('python3', [DROP_TOOL, out, ...dv.verse_ids.flatMap((v) => ['--verse', String(v)]), '--why', dv.why, ...(dv.expect != null ? ['--expect', dv.expect] : [])], log);
+  }
   applyOverrides(work, mod, out, s.module, log);
   return { out, source_sha256: sha256 };
 }
@@ -158,24 +166,54 @@ function realign(work, name, db, opt, log) {
   run('python3', [REALIGN_TOOL, db, '--reference', ref, '--report', path.join(reports, `${name}.realign.json`)], log);
 }
 
+const DOOR43_BUILT = new Set();
+
 function buildDoor43(work, mod, log) {
   const s = mod.source;
   const d43 = path.join(work, 'door43');
-  run('python3', [DOOR43, 'fetch', s.id, '--work-dir', d43], log);
-  run('python3', [DOOR43, 'build', s.id, '--work-dir', d43], log);
   const sources = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'import', 'door43', 'data', 'sources.json'), 'utf8')).sources;
   const src = sources.find((x) => x.id === s.id);
+  // tN, tQ and OBS link to the language's tW articles, so a language is built
+  // as a whole (door43.py orders tW first), once per run.
+  if (!DOOR43_BUILT.has(src.lang)) {
+    run('python3', [DOOR43, 'fetch', src.lang, '--work-dir', d43], log);
+    run('python3', [DOOR43, 'build', src.lang, '--work-dir', d43], log);
+    DOOR43_BUILT.add(src.lang);
+  }
   const built = fs.readdirSync(path.join(d43, 'out', src.lang)).find((f) => f.startsWith(`${mod.type}_`) && f.includes(s.id.split('-')[0].toUpperCase()));
   if (!built) throw new Error(`door43 build produced no ${mod.type} module for ${s.id}`);
   const out = path.join(work, 'modules', mod.language, `${mod.module_id}.db`);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.copyFileSync(path.join(d43, 'out', src.lang, built), out);
   applyOverrides(work, mod, out, null, log);
+  if (mod.type === 'quiz') return { out, source_sha256: src.sha256 }; // questions carry their own verse_link rows
   const reports = path.join(work, 'reports');
   fs.mkdirSync(reports, { recursive: true });
   const args = [LINKER, out, '--locale', s.reference_locale, '--report', path.join(reports, `${mod.module_id}.links.json`)];
   run(process.execPath, args, log);
   return { out, source_sha256: src.sha256 };
+}
+
+/** A Wikisource transcription (tools/import/wikisource): wikisource.py build -> overrides -> link-references.js. */
+function buildWikisource(work, mod, log) {
+  const s = mod.source;
+  const ws = path.join(work, 'wikisource');
+  run('python3', [WIKISOURCE, 'build', s.id, '--work-dir', ws], log);
+  const src = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'import', 'wikisource', 'data', 'sources.json'), 'utf8')).sources.find((x) => x.id === s.id);
+  const out = path.join(work, 'modules', mod.language, `${mod.module_id}.db`);
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  fs.copyFileSync(path.join(ws, 'out', src.lang, `book_${src.abbreviation}.db`), out);
+  applyOverrides(work, mod, out, null, log);
+  const reports = path.join(work, 'reports');
+  fs.mkdirSync(reports, { recursive: true });
+  const args = [LINKER, out, '--locale', s.reference_locale, '--report', path.join(reports, `${mod.module_id}.links.json`)];
+  if (s.reference_numbering === 'synodal') {
+    const cfg = JSON.parse(fs.readFileSync(CONFIG, 'utf8'));
+    args.push('--numbering', 'synodal', '--table', path.join(BIBLE_REPO, cfg.app_tables.synodal));
+  }
+  run(process.execPath, args, log);
+  const rep = JSON.parse(fs.readFileSync(path.join(ws, 'reports', `${src.abbreviation}.json`), 'utf8'));
+  return { out, source_sha256: rep.revisions_sha256 };
 }
 
 /** Second copies used by the spot checks (verify-module-report.js --second). */
@@ -216,7 +254,8 @@ function main() {
     fs.writeFileSync(log, `build ${mod.module_id} ${new Date().toISOString()} BIBLE_REPO=${BIBLE_REPO}\n`);
     process.stdout.write(`${mod.module_id} ... `);
     try {
-      const r = mod.source.kind === 'sword' ? buildSword(args.work, mod, log) : buildDoor43(args.work, mod, log);
+      const builders = { sword: buildSword, door43: buildDoor43, wikisource: buildWikisource };
+      const r = builders[mod.source.kind](args.work, mod, log);
       const second = buildSecondCopy(args.work, mod, log);
       manifest.push({ module_id: mod.module_id, language: mod.language, db: r.out, source_sha256: r.source_sha256, second_copy: second });
       console.log('ok');

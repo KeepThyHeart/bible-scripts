@@ -112,11 +112,16 @@ function compare(a, b) {
 }
 
 function scriptShares(text) {
-  const letters = text.match(/\p{L}/gu) || [];
+  // Greek and Hebrew are the Bible's own languages, quoted on purpose in notes
+  // and lexicons; they are reported but left out of the language's share.
+  const all = text.match(/\p{L}/gu) || [];
+  const biblical = all.filter((c) => /\p{Script=Greek}|\p{Script=Hebrew}/u.test(c)).length;
+  const letters = all.filter((c) => !/\p{Script=Greek}|\p{Script=Hebrew}/u.test(c));
   const count = (re) => letters.filter((c) => re.test(c)).length;
   const n = letters.length || 1;
   return {
     letters: letters.length,
+    greekHebrew: biblical / (all.length || 1),
     latin: count(/\p{Script=Latin}/u) / n,
     cyrillic: count(/\p{Script=Cyrillic}/u) / n,
     han: count(/\p{Script=Han}/u) / n,
@@ -186,6 +191,40 @@ function readUsfm(zipFile) {
     }
   }
   return verses;
+}
+
+/**
+ * A publisher's per-chapter web pages as the second copy (kind "web_chapters"):
+ * `url` has {book} (lowercase USFM code) and {chapter}; each verse is a
+ * <span id="..._cap_NNN_ver_NNN"> element. Pages are fetched on demand and
+ * cached in DIR/downloads/<module_id>-web/.
+ */
+function webChapters(sc, dir) {
+  const { execFileSync } = require('child_process');
+  fs.mkdirSync(dir, { recursive: true });
+  const chapters = new Map();
+  const load = (b, c) => {
+    const key = b * 1e3 + c;
+    if (chapters.has(key)) return chapters.get(key);
+    const code = USFM_BOOKS[b - 1].toLowerCase();
+    const file = path.join(dir, `${code}-${c}.html`);
+    if (!fs.existsSync(file)) {
+      try { execFileSync('curl', ['-4', '-sSfL', '-m', '60', '-o', file, sc.url.replace('{book}', code).replace('{chapter}', String(c))]); } catch { /* missing page */ }
+    }
+    const verses = new Map();
+    if (fs.existsSync(file)) {
+      const html = fs.readFileSync(file, 'utf8');
+      for (const m of html.matchAll(/<span id="[^"]*_cap_(\d+)_ver_(\d+)"[^>]*>([\s\S]*?)<\/span>/g)) {
+        const text = m[3].replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim().replace(/^\d+\s+/, '');
+        verses.set(b * 1e6 + Number(m[1]) * 1e3 + Number(m[2]), text);
+      }
+    }
+    chapters.set(key, verses);
+    return verses;
+  };
+  const other = (id) => { const v = load(Math.floor(id / 1e6), Math.floor(id / 1e3) % 1e3); return v.has(id) ? v.get(id) : null; };
+  const otherBook = (id) => bare([...load(Math.floor(id / 1e6), Math.floor(id / 1e3) % 1e3).values()].join(' '));
+  return { other, otherBook };
 }
 
 /** Find `text` in a running bare text; return the matched passage or the best near match. */
@@ -387,7 +426,7 @@ function sanityVerdict(rep, mod, hits, nonNfc, badJson, all, n, unit) {
   const share = rule ? sh[rule.script] : 1;
   const lines = [
     `- ${n} ${unit} scanned; not NFC: ${nonNfc}; unparseable formatting JSON: ${badJson}`,
-    `- script shares of letters: Latin ${(sh.latin * 100).toFixed(2)}%, Cyrillic ${(sh.cyrillic * 100).toFixed(2)}%, Han ${(sh.han * 100).toFixed(2)}% (${mod.language} expects ${rule.script} ≥ ${rule.min * 100}%)`,
+    `- script shares of letters: Latin ${(sh.latin * 100).toFixed(2)}%, Cyrillic ${(sh.cyrillic * 100).toFixed(2)}%, Han ${(sh.han * 100).toFixed(2)}% (${mod.language} expects ${rule.script} ≥ ${rule.min * 100}%); Greek/Hebrew quotations ${(sh.greekHebrew * 100).toFixed(2)}% of all letters, not counted`,
     `- language-specific letters present (${rule.marks}): ${rule.marks.test(all)}`,
   ];
   for (const [name, ids] of Object.entries(hits)) lines.push(`- ${name}: ${ids.length} (${clip(ids.slice(0, 20).map((i) => (i > 1e6 ? ref(i) : i)).join(', '), 300)})`);
@@ -427,6 +466,9 @@ function checkSpot(rep, mod, have, ctx) {
     other = (id) => (u.has(id) ? u.get(id) : null);
     otherBook = (id) => { const b = Math.floor(id / 1e6); return bare([...u].filter(([k]) => Math.floor(k / 1e6) === b).map(([, t]) => t).join(' ')); };
     lines.push(`- second copy: ${sc.label} (${path.basename(ctx.second)}); USFM markers stripped`);
+  } else if (sc && sc.kind === 'web_chapters') {
+    ({ other, otherBook } = webChapters(sc, path.join(ctx.work, 'downloads', `${mod.module_id}-web`)));
+    lines.push(`- second copy: ${sc.label} (${sc.url}, fetched per chapter); verse-number prefixes stripped`);
   } else if (sc && sc.kind === 'gutenberg' && ctx.second) {
     running = readGutenberg(ctx.second);
     lines.push(`- second copy: ${sc.label}; each verse is searched in the running text (letters only, footnote markers and verse numbers removed)`);
@@ -537,6 +579,15 @@ function checkStrongs(rep, d, mod, ctx) {
   delete rep.status.__strongsJohn;
 }
 
+/** Where each non-Bible module type keeps its prose (table, SQL expression for the text). */
+const PROSE = {
+  dictionary: { table: 'dictionary_entry', col: 'definition' },
+  commentary: { table: 'commentary_entry', col: 'content' },
+  book: { table: 'book_section', col: 'content' },
+  devotional: { table: 'devotional_entry', col: 'content' },
+  quiz: { table: 'quiz_question', col: "prompt || ' ' || COALESCE(answer, '') || ' ' || COALESCE(explanation, '')" },
+};
+
 function checkLinks(rep, d, mod, core, ctx) {
   const counts = core.VERSE_COUNTS;
   const valid = (id) => {
@@ -545,7 +596,8 @@ function checkLinks(rep, d, mod, core, ctx) {
   };
   const vl = d.prepare('SELECT verse_id_start s, verse_id_end e FROM verse_link').all();
   const badVl = vl.filter((r) => !valid(r.s) || !valid(r.e) || r.e < r.s);
-  const html = d.prepare('SELECT definition t FROM dictionary_entry').all().map((r) => r.t || '').join('\n');
+  const p = PROSE[mod.type];
+  const html = d.prepare(`SELECT ${p.col} t FROM ${p.table}`).all().map((r) => r.t || '').join('\n');
   const hrefs = [...html.matchAll(/href="#verse-(\d+)(?:-(\d+))?"/g)];
   const badHref = hrefs.filter((m) => !valid(Number(m[1])) || (m[2] && !valid(Number(m[2]))));
   const lr = ctx.linkReport;
@@ -610,7 +662,12 @@ function checkRoundTrip(rep, db, mod, core, d, ctx) {
     for (const r of sample) { try { const t = codec.codec.decode(r.text); if (t === r.text || t == null) ok++; } catch { /* counted as failure */ } }
     lines.push(`- codec decode of 200 sample verses equals the stored text: ${ok}/200`);
   }
-  rep.section(8, 'Round trip', digest === stored.c && back.equals(raw) ? 'PASS' : 'FAIL', lines);
+  // Types whose CONTENT_MAP entry is empty (quiz, cross_reference, ...) hash to
+  // sha256('') and store no digest: nothing there to check.
+  const EMPTY = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
+  const digestOk = digest === stored.c || (stored.c == null && digest === EMPTY);
+  if (stored.c == null && digest === EMPTY) lines.push(`- the app's content map has no prose for module type ${mod.type}, so no content_sha256 is stored or expected`);
+  rep.section(8, 'Round trip', digestOk && back.equals(raw) ? 'PASS' : 'FAIL', lines);
   return gz.length;
 }
 
@@ -706,9 +763,12 @@ async function main() {
       checkStrongs(rep, d, mod, ctx);
       await checkSearch(rep, m.db, mod, core, ctx);
     } else {
-      const n = d.prepare('SELECT COUNT(*) n FROM dictionary_entry').get().n;
-      rep.section(2, 'Coverage', n ? 'PASS' : 'FAIL', [`- dictionary entries: ${n} (verse coverage does not apply)`]);
-      checkSanityProse(rep, d, mod, 'dictionary_entry', 'definition');
+      const p = PROSE[mod.type];
+      if (!p) throw new Error(`${mod.module_id}: no prose table known for type ${mod.type}`);
+      const n = d.prepare(`SELECT COUNT(*) n FROM ${p.table}`).get().n;
+      const books = d.prepare('SELECT COUNT(DISTINCT verse_id_start / 1000000) n FROM verse_link').get().n;
+      rep.section(2, 'Coverage', n ? 'PASS' : 'FAIL', [`- ${p.table} rows: ${n}; Bible books reached by verse_link rows: ${books} (verse coverage does not apply)`]);
+      checkSanityProse(rep, d, mod, p.table, p.col);
       checkLinks(rep, d, mod, core, ctx);
     }
     gz = checkRoundTrip(rep, m.db, mod, core, d, ctx);
