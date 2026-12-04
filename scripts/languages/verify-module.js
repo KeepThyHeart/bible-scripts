@@ -103,6 +103,10 @@ function similarity(a, b) {
 function compare(a, b) {
   if (norm(a) === norm(b)) return { verdict: 'identical', sim: 1 };
   if (bare(a) === bare(b)) return { verdict: 'punctuation/case only', sim: 1 };
+  // A Psalm title kept inline at the start of verse 1 (（大卫的诗。）, (Salmo de David.))
+  // where the second copy has it as a separate heading.
+  const t = /^\s*[（(\[][^）)\]]{1,80}[）)\]]\s*/.exec(a);
+  if (t && bare(a.slice(t[0].length)) === bare(b)) return { verdict: 'punctuation/case only (Psalm title inline)', sim: 1 };
   const sim = similarity(a, b);
   return { verdict: sim >= 0.9 ? 'close (wording differs slightly)' : 'DIFFERENT', sim };
 }
@@ -439,7 +443,7 @@ function checkSpot(rep, mod, have, ctx) {
       const o = other(id);
       res = o == null ? { verdict: 'missing in second copy', sim: 0, other: '' } : { ...compare(mine, o), other: o };
       if (sc.ignore_punctuation && res.verdict !== 'identical' && bare(mine) === bare(o)) res.verdict = 'punctuation/spacing only';
-      if (!['identical', 'punctuation/case only', 'punctuation/spacing only'].includes(res.verdict)) {
+      if (!['identical', 'punctuation/case only', 'punctuation/spacing only', 'punctuation/case only (Psalm title inline)'].includes(res.verdict)) {
         // Same words under another verse id in the second copy (different verse division)?
         const f = findInRunning(otherBook(id), mine);
         if (f && f.sim === 1) res = { verdict: 'same text, different verse division in the second copy', sim: 1, other: o };

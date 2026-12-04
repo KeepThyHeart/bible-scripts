@@ -59,6 +59,15 @@ def copyright_line(license_text):
     return None
 
 
+def default_attribution(title, dc, owner, repo, tag):
+    """Credit line from manifest.yaml when LICENSE.md has no ``Copyright ©`` line."""
+    who = [x for x in (dc.get('creator'), dc.get('publisher')) if x]
+    who = list(dict.fromkeys(who))
+    by = (' by ' + ' / '.join(who)) if who else ''
+    return (f'{title}{by}, Door43 {owner}/{repo} {tag}, licensed CC BY-SA 4.0; '
+            'based on unfoldingWord translationWords.')
+
+
 def year_from_issued(issued):
     m = re.match(r'(\d{4})', str(issued or ''))
     return int(m.group(1)) if m else 0
@@ -78,13 +87,16 @@ def build_module_info(manifest, kind, source, license_text=None, zip_sha256=None
     title = dc.get('title') or info['english']
     cr = copyright_line(license_text)
     owner, repo, tag = source['owner'], source['repo'], source['tag']
+    # CC BY-SA needs credit even when LICENSE.md names no copyright holder
+    # (pt-br_tw, ru_tw): credit the manifest's creator and publisher instead.
+    credit = cr or default_attribution(title, dc, owner, repo, tag)
     mods = ('Converted from Door43 %s %s to the Bible app module format: Markdown to HTML, links resolved, '
             'verse numbering mapped to KJV, images and translationAcademy links removed' % (repo, tag))
     metadata = {
         'derivative': True,
         'door43_language': d43,
         'content_format': 'html',
-        'attribution': cr or '',
+        'attribution': credit,
         'modifications': mods,
         'notices': 'The licensor does not endorse this module or its use.',
         'door43': {'owner': owner, 'repo': repo, 'tag': tag, 'zip_sha256': zip_sha256,
