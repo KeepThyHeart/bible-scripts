@@ -105,9 +105,16 @@ function canonMap() {
   return new Map(Object.entries(counts).map(([b, v]) => [Number(b), [...v]]));
 }
 
-/** Which app revision was used: BIBLE_REPO_REV, else `git rev-parse HEAD` in the checkout. */
+/**
+ * Which app revision was used: BIBLE_REPO_REV, else a `.bible-revision` file in
+ * the checkout (for a `git archive` copy, which has no .git), else
+ * `git rev-parse HEAD` there.
+ */
 function appRevision() {
   if (process.env.BIBLE_REPO_REV) return process.env.BIBLE_REPO_REV;
+  try {
+    return fs.readFileSync(path.join(BIBLE_REPO, '.bible-revision'), 'utf8').trim();
+  } catch { /* not an archive copy */ }
   try {
     return require('child_process')
       .execFileSync('git', ['-C', BIBLE_REPO, 'rev-parse', 'HEAD'], { stdio: ['ignore', 'pipe', 'ignore'] })

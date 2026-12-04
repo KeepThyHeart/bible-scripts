@@ -192,6 +192,7 @@ function buildSecondCopy(work, mod, log) {
     }
     return out;
   }
+  if (sc.kind === 'usfm') return download(work, path.basename(sc.url, '.zip'), sc.url, sc.sha256, log).file;
   if (sc.kind === 'gutenberg') return download(work, path.basename(sc.url, '.txt'), sc.url, sc.sha256, log).file;
   return null;
 }

@@ -86,7 +86,8 @@ function tokens(s) {
 function similarity(a, b) {
   let x = tokens(a);
   let y = tokens(b);
-  if (x.length <= 2 && y.length <= 2) { x = [...bare(a)]; y = [...bare(b)]; }
+  // Scripts without spaces (Chinese) and very short texts compare by character.
+  if ((x.length <= 2 && y.length <= 2) || /\p{Script=Han}/u.test(a + b)) { x = [...bare(a)]; y = [...bare(b)]; }
   if (!x.length && !y.length) return 1;
   const prev = new Array(y.length + 1).fill(0);
   for (let i = 1; i <= x.length; i++) {
@@ -148,6 +149,39 @@ function readGutenberg(file) {
   t = t.split('\n').filter((l) => !/^\s*\[\d+\]/.test(l)).join(' ');
   t = t.replace(/\[\d+\]/g, ' ').replace(/_/g, '').replace(/\b\d+\b/g, ' ');
   return bare(t);
+}
+
+const USFM_BOOKS = ('GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM '
+  + 'EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI '
+  + '2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV').split(' ');
+
+/** A USFM zip (eBible's *_usfm.zip) as verse_id -> plain text, markers stripped. */
+function readUsfm(zipFile) {
+  const { execFileSync } = require('child_process');
+  const names = execFileSync('unzip', ['-Z1', zipFile]).toString().split('\n').filter((n) => /\.usfm$/i.test(n));
+  const verses = new Map();
+  for (const name of names) {
+    const src = execFileSync('unzip', ['-p', zipFile, name], { maxBuffer: 1 << 28 }).toString('utf8');
+    const code = (/\\id\s+(\S+)/.exec(src) || [])[1];
+    const book = USFM_BOOKS.indexOf(code) + 1;
+    if (!book) continue;
+    const clean = src.replace(/\\(f|x|fe)\s[\s\S]*?\\\1\*/g, ' ').replace(/\\(va|vp|ca|cp)\s[^\\]*\\\1\*/g, ' ').replace(/\\\+?w\s+([^|\\]*)(\|[^\\]*)?\\\+?w\*/g, '$1');
+    let chapter = 0;
+    let cur = null;
+    for (const tok of clean.split(/(?=\\c\s+\d+|\\v\s+\d+)/)) {
+      let m;
+      if ((m = /^\\c\s+(\d+)/.exec(tok))) { chapter = Number(m[1]); cur = null; continue; }
+      if ((m = /^\\v\s+(\d+)\S*\s*([\s\S]*)$/.exec(tok))) {
+        cur = book * 1e6 + chapter * 1e3 + Number(m[1]);
+        verses.set(cur, m[2]);
+      }
+    }
+    for (const [id, t] of verses) {
+      if (Math.floor(id / 1e6) !== book) continue;
+      verses.set(id, t.replace(/\\[a-z]+\d*\*?/gi, ' ').replace(/\s+/g, ' ').trim());
+    }
+  }
+  return verses;
 }
 
 /** Find `text` in a running bare text; return the matched passage or the best near match. */
@@ -384,6 +418,11 @@ function checkSpot(rep, mod, have, ctx) {
       return books.get(b);
     };
     lines.push(`- second copy: ${sc.label} (${path.basename(ctx.second)})${sc.ignore_punctuation ? '; compared on letters only' : ''}`);
+  } else if (sc && sc.kind === 'usfm' && ctx.second) {
+    const u = readUsfm(ctx.second);
+    other = (id) => (u.has(id) ? u.get(id) : null);
+    otherBook = (id) => { const b = Math.floor(id / 1e6); return bare([...u].filter(([k]) => Math.floor(k / 1e6) === b).map(([, t]) => t).join(' ')); };
+    lines.push(`- second copy: ${sc.label} (${path.basename(ctx.second)}); USFM markers stripped`);
   } else if (sc && sc.kind === 'gutenberg' && ctx.second) {
     running = readGutenberg(ctx.second);
     lines.push(`- second copy: ${sc.label}; each verse is searched in the running text (letters only, footnote markers and verse numbers removed)`);
@@ -457,13 +496,25 @@ function checkStrongs(rep, d, mod, ctx) {
     if (lex && lex[k.lang] && lex[k.lang].has(k.key)) resolvedRows += r.n;
     else unresolved[r.s] = (unresolved[r.s] || 0) + r.n;
   }
-  const unresolvedRows = total - resolvedRows;
-  const top = Object.entries(unresolved).sort((a, b) => b[1] - a[1]);
+  // Numbers the English lexicons lack although the published KJV uses them too
+  // are gaps in the lexicons, not faults of this module.
+  if (ctx.kjv && lex && !ctx.kjvUnresolved) {
+    const D = app.Database();
+    const k = new D(ctx.kjv, { readonly: true });
+    ctx.kjvUnresolved = new Set(k.prepare('SELECT DISTINCT strongs_number s FROM interlinear_word').all()
+      .map((r) => strongKey(r.s)).filter((x) => x && !(lex[x.lang] && lex[x.lang].has(x.key))).map((x) => x.lang + x.num));
+    k.close();
+  }
+  const gap = (s) => { const x = strongKey(s); return !!(x && ctx.kjvUnresolved && ctx.kjvUnresolved.has(x.lang + x.num)); };
+  const gapRows = Object.entries(unresolved).filter(([s]) => gap(s)).reduce((n, [, c]) => n + c, 0);
+  const top = Object.entries(unresolved).filter(([s]) => !gap(s)).sort((a, b) => b[1] - a[1]);
+  const gaps = Object.entries(unresolved).filter(([s]) => gap(s)).sort((a, b) => b[1] - a[1]);
   const lines = [
     `- interlinear rows: ${total}; verses with tags: ${tagged} of ${verses} (${(100 * tagged / verses).toFixed(1)}%); whitespace words covered by a tag: ${(100 * covered / Math.max(words, 1)).toFixed(1)}%`,
-    lex ? `- numbers resolving in the English Strong's lexicons (dictionary_strongsgreek/hebrew): ${resolvedRows} of ${total} rows (${(100 * resolvedRows / total).toFixed(2)}%); ${top.length} distinct numbers do not resolve, ${badFormat} rows not in G/H#### form`
+    lex ? `- numbers resolving in the English Strong's lexicons (dictionary_strongsgreek/hebrew): ${resolvedRows} of ${total} rows (${(100 * resolvedRows / total).toFixed(2)}%); ${badFormat} rows not in G/H#### form`
       : '- lexicons not given (--lexicons): resolution not checked',
-    ...(top.length ? [`- unresolved numbers (rows): ${clip(top.slice(0, 40).map(([s, n]) => `${s} (${n})`).join(', '), 900)}`] : []),
+    ...(gaps.length ? [`- not in the English lexicons although the published KJV uses them too (lexicon gaps, not this module's fault): ${gaps.length} numbers, ${gapRows} rows: ${clip(gaps.map(([s, n]) => `${s} (${n})`).join(', '), 600)}`] : []),
+    ...(top.length ? [`- unresolved and specific to this module: ${top.length} numbers, ${total - resolvedRows - gapRows} rows: ${clip(top.slice(0, 40).map(([s, n]) => `${s} (${n})`).join(', '), 900)}`] : []),
   ];
   // John 3:16 against KJV.
   if (ctx.kjv) {
@@ -477,7 +528,7 @@ function checkStrongs(rep, d, mod, ctx) {
     lines.push(`- John 3:16 tags vs KJV: ${a.size} distinct here, ${b.size} in KJV, ${inter.length} shared (Jaccard ${jacc.toFixed(2)}); only here: ${[...a].filter((x) => !b.has(x)).join(' ') || '-'}; only KJV: ${[...b].filter((x) => !a.has(x)).join(' ') || '-'}`);
     if (jacc < 0.6) rep.status.__strongsJohn = 'low';
   }
-  const share = resolvedRows / total;
+  const share = (resolvedRows + gapRows) / total;
   rep.section(5, "Strong's", share < 0.95 || rep.status.__strongsJohn ? 'FAIL' : top.length ? 'WARN' : 'PASS', lines);
   delete rep.status.__strongsJohn;
 }
@@ -564,13 +615,17 @@ function remapSection(rep, ctx) {
   if (!r) return;
   const lines = [
     `- table: ${r.table || 'synodal-kjv.json'} (app revision ${ctx.appRev})`,
-    `- ${clip(JSON.stringify(r.summary || {}), 600)}`,
+    `- ${r.source_verses} source (Synodal) verses → ${r.verses_written} KJV verses; ${r.unchanged} unchanged ids, ${r.moved} moved; joined ${(r.joined || []).length} groups, spread ${(r.spread || []).length}, titles to psalm_title headings ${(r.titles_to_heading || []).length} (${(r.title_rule || []).length} by the verse-0 title rule); dropped: ${(r.dropped_synodal_only || []).length} Synodal-only (LXX additions, Ps 151), ${(r.dropped_omitted || []).length} mapped to deuterocanonical books, ${(r.dropped_no_kjv_verse || []).length} outside the KJV`,
+    `- Synodal-only verses dropped: ${(r.dropped_synodal_only || []).map((x) => ref(x.source)).join(', ')}`,
+    `- joined (several Synodal verses on one KJV verse): ${(r.joined || []).map((g) => `${g.source.map(ref).join('+')}→${g.kjv.map(ref).join(',')}`).join('; ')}`,
+    `- spread (one Synodal verse over several KJV verses; text on the first): ${(r.spread || []).map((g) => `${g.source.map(ref).join('+')}→${g.kjv.map(ref).join(',')}`).join('; ')}`,
   ];
   if (x) {
     const s = { equal: x.equal, title_placement_only: (x.title_placement_only || []).length, text_differs: (x.text_differs || []).length, only_in_table: (x.only_in_table || []).length, only_in_sword: (x.only_in_sword || []).length };
     lines.push(`- cross-check against libsword's own Synodal→KJV mapping: ${JSON.stringify(s)}`);
     for (const t of x.text_differs || []) lines.push(`  - ${ref(t.verse)}: table "${md(clip(t.table, 90))}" | libsword "${md(clip(t.sword, 90))}"`);
   }
+  if (ctx.crosscheckNote) lines.push(`- ${ctx.crosscheckNote}`);
   rep.sections.push({ n: '4a', title: 'Synodal remap and cross-check', status: 'INFO', lines });
 }
 
@@ -632,7 +687,7 @@ async function main() {
       for (const k of table.kjvWithoutSynodal || []) expectedMissing.set(k, 'KJV verse with no Synodal counterpart (synodal-kjv.json kjvWithoutSynodal)');
       for (const g of remap.spread || []) for (const k of g.kjv || []) if (k !== g.stored_on && k % 1000) expectedMissing.set(k, 'Synodal verse spans several KJV verses; text stored on the first (remap report "spread")');
     }
-    const ctx = { realign: rd('realign'), work: o.work, seed: o.seed, second: m.second_copy, lexicons, kjv, localeSample, expectedMissing, linkReport: rd('links'), remap, cross: rd('crosscheck'), appRev };
+    const ctx = { crosscheckNote: (mod.checks || {}).crosscheck_note, realign: rd('realign'), work: o.work, seed: o.seed, second: m.second_copy, lexicons, kjv, localeSample, expectedMissing, linkReport: rd('links'), remap, cross: rd('crosscheck'), appRev };
     const d = new D(m.db, { readonly: true });
     const info = d.prepare('SELECT abbreviation, module_uuid, language_code, license_spdx, versification, format_version, content_version, compression, json_extract(metadata, \'$.display_versification\') dv FROM module_info').get();
     process.stdout.write(`${mod.module_id} ... `);
