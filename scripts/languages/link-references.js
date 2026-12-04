@@ -17,8 +17,12 @@
  * Every string that looks like a reference (a word followed by chapter:verse)
  * but did not resolve is listed in the report. content_sha256 is recomputed.
  *
- * References are taken as KJV-numbered (the format's only numbering). A
- * source written in another numbering needs mapping first; none in wave 1 is.
+ * References are taken as KJV-numbered (the format's only numbering), unless
+ * `--numbering synodal --table synodal-kjv.json` says the source cites the
+ * Russian Synodal Bible: each reference is then checked against the Synodal
+ * verse counts and mapped to KJV ids through the app's table (a verse in a
+ * group goes to the group's first KJV verse at the start of a range, its last
+ * at the end).
  */
 
 const fs = require('fs');
@@ -35,6 +39,32 @@ const TABLES = {
 // only decides what gets listed as "looks like a reference, not resolved".
 const LOOKS_LIKE_REF = /(?:[1-4]\s?)?[\p{L}][\p{L}\p{M}.]{0,24}\.?\s?\d{1,3}\s?:\s?\d{1,3}(?:\s?[-–]\s?\d{1,3})?/gu;
 
+// Book names the reference engine reads too short in running prose. In Russian
+// "Откровения Иоанна 20:10" (Revelation) and "1-го послания Иоанна 3:16"
+// (1 John) both match as the Gospel "Иоанна". Each rule: the book the engine
+// gave, a test on the text just before the match, and the book it really is
+// (a function of the regex match), or null to leave the reference unlinked.
+const CONTEXT_FIXES = {
+  ru: [
+    { book: 43, before: /Откровени[еяию]\s+(?:св\.\s*|святого\s+)?(?:апостола\s+)?$/iu, to: () => 66 },
+    { book: 43, before: /(?:^|[^\d])([123])\s*[-‐‑–]?\s*(?:го|е|ое|м|ом)?\s+послани[еяию]\s+(?:апостола\s+)?$/iu, to: (m) => 61 + Number(m[1]) },
+    { book: 43, before: /послани[еяию]\s+(?:апостола\s+)?$/iu, to: () => null },
+  ],
+};
+
+/** Apply CONTEXT_FIXES to one engine match; returns the book, or null to skip it. */
+function fixBook(locale, m, textBefore, prev) {
+  const rules = CONTEXT_FIXES[String(locale).split('-')[0]] || [];
+  // A continuation (", 21:1-22:21") takes over its predecessor's correction.
+  if (prev && prev.fixed && /^[\s,;]/.test(m.text) && m.book === prev.engineBook) return { book: prev.book, fixed: true };
+  for (const r of rules) {
+    if (m.book !== r.book) continue;
+    const hit = r.before.exec(textBefore.slice(-40));
+    if (hit) return { book: r.to(hit), fixed: true };
+  }
+  return { book: m.book, fixed: false };
+}
+
 function verseId(b, c, v) {
   return b * 1_000_000 + c * 1_000 + v;
 }
@@ -50,8 +80,46 @@ function rangeIds(m, counts) {
 }
 
 
+function inCounts(m, counts) {
+  const chapters = counts[m.book] || [];
+  const endC = m.endChapter ?? m.chapter;
+  return !(m.chapter > chapters.length || (m.verse && m.verse > chapters[m.chapter - 1])
+    || endC > chapters.length || (m.endVerse && m.endVerse > chapters[endC - 1]));
+}
+
+/** KJV-numbered references: checked against the KJV verse counts as they are. */
+function kjvResolver(counts) {
+  return { name: 'KJV', resolve: (m) => (inCounts(m, counts) ? rangeIds(m, counts) : null) };
+}
+
+/** Synodal-numbered references, mapped to KJV ids with the app's synodal-kjv.json. */
+function synodalResolver(tablePath, counts) {
+  const t = JSON.parse(fs.readFileSync(tablePath, 'utf8'));
+  const syn = {};
+  for (const [b, list] of Object.entries(t.synodalVerseCounts)) syn[Number(b)] = list;
+  const group = new Map();
+  for (const g of t.groups) for (const s of g.synodal) group.set(s, g.kjv.filter((k) => k % 1000));
+  const dropped = new Set(t.synodalOnly || []);
+  const first = (id) => (group.has(id) ? group.get(id)[0] : id);
+  const last = (id) => (group.has(id) ? group.get(id)[group.get(id).length - 1] : id);
+  return {
+    name: 'Synodal',
+    resolve(m) {
+      const c = { ...syn };
+      for (const b of Object.keys(counts)) if (!c[b]) c[b] = counts[b];
+      if (!inCounts(m, c)) return null;
+      const { start, end } = rangeIds(m, c);
+      if (dropped.has(start) && dropped.has(end)) return null;
+      const s = first(start);
+      const e = last(end);
+      if (s == null || e == null) return null;
+      return { start: s, end: Math.max(e, s) };
+    },
+  };
+}
+
 /** Link references in the text segments of `html` that are not inside an <a>. */
-function linkHtml(html, engine, counts, found, unresolved) {
+function linkHtml(html, engine, resolver, found, unresolved, locale) {
   const parts = html.split(/(<[^>]+>)/);
   let inAnchor = 0;
   for (let i = 0; i < parts.length; i++) {
@@ -66,13 +134,23 @@ function linkHtml(html, engine, counts, found, unresolved) {
     let out = '';
     let pos = 0;
     const covered = [];
-    for (const m of matches) {
-      const chapters = counts[m.book] || [];
-      if (m.chapter > chapters.length || (m.verse && m.verse > chapters[m.chapter - 1])) {
-        unresolved.push({ text: m.text, reason: 'outside the KJV canon' });
+    let prev = null;
+    for (const raw of matches) {
+      const f = fixBook(locale, raw, p.slice(0, raw.start), prev);
+      prev = { ...f, engineBook: raw.book };
+      if (f.book == null) {
+        unresolved.push({ text: raw.text, reason: 'book name ambiguous in context (e.g. "послания Иоанна" without a number)' });
+        covered.push([raw.start, raw.end]);
         continue;
       }
-      const { start, end } = rangeIds(m, counts);
+      const m = { ...raw, book: f.book };
+      const r = resolver.resolve(m);
+      if (!r) {
+        unresolved.push({ text: m.text, reason: `outside the ${resolver.name} canon` });
+        covered.push([m.start, m.end]);
+        continue;
+      }
+      const { start, end } = r;
       const href = end !== start ? `#verse-${start}-${end}` : `#verse-${start}`;
       out += p.slice(pos, m.start) + `<a href="${href}" class="scripture-link">${p.slice(m.start, m.end)}</a>`;
       pos = m.end;
@@ -99,10 +177,12 @@ async function main() {
     if (argv[i] === '--locale') opt.locale = argv[++i];
     else if (argv[i] === '--report') opt.report = argv[++i];
     else if (argv[i] === '--dry-run') opt.dryRun = true;
+    else if (argv[i] === '--numbering') opt.numbering = argv[++i];
+    else if (argv[i] === '--table') opt.table = argv[++i];
     else pos.push(argv[i]);
   }
   if (pos.length !== 1 || !opt.locale) {
-    console.error('Usage: link-references.js MODULE.db --locale <tag> [--report FILE] [--dry-run]');
+    console.error('Usage: link-references.js MODULE.db --locale <tag> [--numbering kjv|synodal --table synodal-kjv.json] [--report FILE] [--dry-run]');
     process.exit(2);
   }
   const dbPath = pos[0];
@@ -110,6 +190,11 @@ async function main() {
   await core.loadReferenceLocales([opt.locale]);
   const engine = core.referenceEngineFor(opt.locale);
   const counts = core.VERSE_COUNTS;
+  let resolver = kjvResolver(counts);
+  if (opt.numbering === 'synodal') {
+    if (!opt.table) throw new Error('--numbering synodal needs --table synodal-kjv.json');
+    resolver = synodalResolver(opt.table, counts);
+  } else if (opt.numbering && opt.numbering !== 'kjv') throw new Error(`unknown numbering ${opt.numbering}`);
 
   const D = Database();
   const db = new D(dbPath, { readonly: opt.dryRun });
@@ -118,7 +203,7 @@ async function main() {
   if (!shape) throw new Error(`module type ${info.module_type} has no linkable prose`);
   if (info.compression && info.compression !== 'none') throw new Error('compressed module: link before compressing');
 
-  const report = { module: dbPath, locale: opt.locale, entries: 0, entries_changed: 0, links_added: 0, unresolved: [] };
+  const report = { module: dbPath, locale: opt.locale, numbering: resolver.name, entries: 0, entries_changed: 0, links_added: 0, unresolved: [] };
   const rows = db.prepare(`SELECT ${shape.id} AS id, ${shape.columns.join(', ')} FROM ${shape.table}`).all();
   const nextSort = db.prepare('SELECT COALESCE(MAX(sort_order) + 1, 0) AS n FROM verse_link WHERE source_type = ? AND source_id = ?');
   const insert = db.prepare('INSERT INTO verse_link (source_type, source_id, verse_id_start, verse_id_end, link_type, sort_order, context) VALUES (?, ?, ?, ?, ?, ?, ?)');
@@ -131,7 +216,7 @@ async function main() {
     for (const col of shape.columns) {
       const html = row[col];
       if (typeof html !== 'string' || !html) continue;
-      const linked = linkHtml(html, engine, counts, found, unresolved);
+      const linked = linkHtml(html, engine, resolver, found, unresolved, opt.locale);
       if (linked !== html) changed[col] = linked;
     }
     for (const u of unresolved) report.unresolved.push({ entry: row.id, ...u });
@@ -154,7 +239,7 @@ async function main() {
   report.links_added = updates.reduce((n, u) => n + u.found.length, 0);
   db.close();
 
-  if (!opt.dryRun && report.links_added) {
+  if (!opt.dryRun) {
     const sql = openSql(dbPath, { readonly: false, fileMustExist: true });
     const digest = core.computeContentSha256(sql, info.module_type, core.resolveModuleCodec(sql, core.nodeCodecRegistry()));
     sql.execute('UPDATE module_info SET content_sha256 = ? WHERE info_id = 1', [digest]);
