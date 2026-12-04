@@ -1,0 +1,15 @@
+{
+  "format": "kth-pron-index/1",
+  "files": [
+    {
+      "path": "en/KJV.json",
+      "bytes": 133505,
+      "sha256": "c9577c93a7306b2e0bf177fe6ac28d30732b7f5eb647e434fe2b17f3eb75162b"
+    },
+    {
+      "path": "en-us/lexicon.json",
+      "bytes": 72769,
+      "sha256": "97fb570314c0981cd7f470b35fe1c61a85318f3f61a447472d6bc7cc2c189a7f"
+    }
+  ]
+}

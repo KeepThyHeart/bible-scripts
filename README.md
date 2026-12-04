@@ -35,8 +35,11 @@ scripts/            Node scripts, grouped by function
     content-digest.js     the canonical content_sha256 (design §2.7)
   data/             kjv-versification.json (used by the validator);
                     module-uuid-map.json (name -> module_uuid, task 0035 requirement 5)
+  pronunciation/    check.js: validates pronunciation/ and keeps its index.json current
   run-tests.js      runs every scripts/**/*.test.js file (what `npm test` calls)
 prosody/            rules for softening repeated phrases in recorded audio; see prosody/README.md
+pronunciation/      IPA pronunciation overlay for the app's speech engines (per locale,
+                    language and translation); see pronunciation/README.md
 tools/
   prosody/          Python: Kokoro TTS with control over durations and pitch (audio-build
                     engine and sample renderer); see tools/prosody/README.md
@@ -65,6 +68,7 @@ Almost every module these scripts build is converted from a module of [The SWORD
 npm install
 npm test                                  # JS: scripts/**/*.test.js
 make -C tools/import/sword/common test    # C++: compression/digest/schema-bridge selftests
+node scripts/pronunciation/check.js         # pronunciation overlay data
 node scripts/query/db-cli.js --help
 node scripts/modules/validate-module.js --all
 ```
