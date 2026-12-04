@@ -454,6 +454,487 @@
         ]
       },
       "checks": {}
+    },
+    {
+      "module_id": "bible_nva",
+      "language": "pt",
+      "type": "bible",
+      "module_uuid": "46428b24-17c1-488c-ba30-7ccd67d4af1c",
+      "source": {
+        "kind": "sword",
+        "module": "PorNVA",
+        "url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/PorNVA.zip",
+        "sha256": "c2e0dadcb4552ffa8b0fbfe89eaa25075f20d35b0b7b0f279d538c09460c4793",
+        "repo_name": "CrossWire Bible Society",
+        "repo_url": "https://crosswire.org/sword/",
+        "drop_verses": {
+          "verse_ids": [
+            10017005,
+            10017006,
+            10017007
+          ],
+          "expect": "Capítulo 15",
+          "why": "The SWORD module PorNVA 1.0 holds only the stray paragraph heading \"Capítulo 15\" in 2 Samuel 17:5-7; the translation's own text has no verses 5-7 there (the publisher's page https://www.biblianva.com.br/apenastextoptbr/2sa/17/ goes from verse 4 to verse 8, checked 2026-12-04)."
+        }
+      },
+      "description": "Bíblia Nova Versão de Acesso Livre (NVA, 2024): tradução essencialmente literal, baseada na Unlocked Literal Bible, em português do Brasil. CC BY-SA 4.0. — Nova Versão de Acesso Livre (Brazilian Portuguese, 2024), an essentially literal translation based on the Unlocked Literal Bible; CC BY-SA 4.0.",
+      "catalog": {
+        "recommended": false,
+        "tags": [
+          "bible"
+        ]
+      },
+      "checks": {
+        "searches": [
+          "Unigênito",
+          "\"vida eterna\"",
+          "pastor"
+        ],
+        "second_copy": {
+          "kind": "web_chapters",
+          "label": "the publisher's own web text (biblianva.com.br)",
+          "url": "https://www.biblianva.com.br/apenastextoptbr/{book}/{chapter}/"
+        },
+        "expected_missing": {
+          "source gap: NVA has no text for 2 Samuel 17:5-7 (publisher's own web text goes from 17:4 to 17:8)": [
+            10017005,
+            10017006,
+            10017007
+          ]
+        }
+      }
+    },
+    {
+      "module_id": "commentary_tn_pt",
+      "language": "pt",
+      "type": "commentary",
+      "module_uuid": "191e7b69-a7cf-8721-a733-ec0fd3c54d4e",
+      "source": {
+        "kind": "door43",
+        "id": "tn-pt",
+        "reference_locale": "pt-BR"
+      },
+      "description": "Notas de Tradução (translationNotes) em português do Brasil: notas versículo a versículo sobre o sentido do texto, para todo o Novo Testamento. CC BY-SA 4.0. — translationNotes in Brazilian Portuguese: verse-by-verse notes on the meaning of the text, whole New Testament.",
+      "catalog": {
+        "recommended": false,
+        "tags": [
+          "commentary"
+        ]
+      },
+      "checks": {},
+      "columns": {
+        "full_name": "Notas de Tradução (translationNotes)"
+      }
+    },
+    {
+      "module_id": "quiz_tq_pt",
+      "language": "pt",
+      "type": "quiz",
+      "module_uuid": "52d17d74-05ae-84e2-8cee-77a4824be7c2",
+      "source": {
+        "kind": "door43",
+        "id": "tq-pt",
+        "reference_locale": "pt-BR"
+      },
+      "description": "Perguntas de Tradução (translationQuestions): perguntas e respostas sobre o texto de cada capítulo, toda a Bíblia. CC BY-SA 4.0. — translationQuestions in Brazilian Portuguese: comprehension questions and answers for every chapter of the Bible.",
+      "catalog": {
+        "recommended": false,
+        "tags": [
+          "quiz"
+        ]
+      },
+      "checks": {},
+      "columns": {
+        "full_name": "Perguntas de Tradução (translationQuestions)"
+      }
+    },
+    {
+      "module_id": "book_obs_pt",
+      "language": "pt",
+      "type": "book",
+      "module_uuid": "fc8ff46c-0e9a-8c94-91c3-5b583ffe5a94",
+      "source": {
+        "kind": "door43",
+        "id": "obs-pt",
+        "reference_locale": "pt-BR"
+      },
+      "description": "Histórias Bíblicas Livres (Open Bible Stories): 50 histórias da Criação ao Apocalipse, com referências bíblicas. CC BY-SA 4.0. — Open Bible Stories in Portuguese: 50 Bible stories from Creation to Revelation, with Bible references.",
+      "catalog": {
+        "recommended": false,
+        "tags": [
+          "book"
+        ]
+      },
+      "checks": {},
+      "columns": {
+        "full_name": "Histórias Bíblicas Livres (Open Bible Stories)"
+      }
+    },
+    {
+      "module_id": "book_obs_es",
+      "language": "es",
+      "type": "book",
+      "module_uuid": "aefc154f-6b38-8673-b9fc-ca9697b92e58",
+      "source": {
+        "kind": "door43",
+        "id": "obs-es",
+        "reference_locale": "es"
+      },
+      "description": "Historias Bíblicas Abiertas (Open Bible Stories): 50 historias de la Creación al Apocalipsis, con referencias bíblicas. Fundación Idiomas Puentes, CC BY-SA 4.0. — Open Bible Stories in Spanish: 50 Bible stories from Creation to Revelation, with Bible references.",
+      "catalog": {
+        "recommended": false,
+        "tags": [
+          "book"
+        ]
+      },
+      "checks": {}
+    },
+    {
+      "module_id": "commentary_tn_ru",
+      "language": "ru",
+      "type": "commentary",
+      "module_uuid": "d6f10b45-b3a8-8036-8567-73c4173227ef",
+      "source": {
+        "kind": "door43",
+        "id": "tn-ru",
+        "reference_locale": "ru",
+        "reference_numbering": "kjv"
+      },
+      "description": "Примечания для переводчиков (translationNotes): пояснения к тексту стих за стихом для 17 книг (Исход, Руфь, Ездра, Неемия, Есфирь, Авдий, Иона, 1–2 Тимофею, Титу, Филимону, Иакова, 2 Петра, 1–3 Иоанна, Иуды). Ссылки в нумерации KJV. CC BY-SA 4.0. — translationNotes in Russian: verse-by-verse notes for 17 books; references in KJV numbering.",
+      "catalog": {
+        "recommended": false,
+        "tags": [
+          "commentary"
+        ]
+      },
+      "checks": {},
+      "columns": {
+        "full_name": "Примечания для переводчиков (translationNotes)"
+      }
+    },
+    {
+      "module_id": "quiz_tq_ru",
+      "language": "ru",
+      "type": "quiz",
+      "module_uuid": "685d0a6a-7493-8694-aba3-29a0dd9eec38",
+      "source": {
+        "kind": "door43",
+        "id": "tq-ru",
+        "reference_locale": "ru",
+        "reference_numbering": "kjv"
+      },
+      "description": "Вопросы по тексту (translationQuestions): вопросы и ответы по каждой главе всей Библии, в нумерации KJV. CC BY-SA 4.0. — translationQuestions in Russian: questions and answers for every chapter of the Bible (KJV numbering).",
+      "catalog": {
+        "recommended": false,
+        "tags": [
+          "quiz"
+        ]
+      },
+      "checks": {},
+      "columns": {
+        "full_name": "Вопросы по тексту (translationQuestions)"
+      }
+    },
+    {
+      "module_id": "book_obs_ru",
+      "language": "ru",
+      "type": "book",
+      "module_uuid": "05bfb39e-115d-85db-8ed0-e441b95777a0",
+      "source": {
+        "kind": "door43",
+        "id": "obs-ru",
+        "reference_locale": "ru",
+        "reference_numbering": "kjv"
+      },
+      "description": "Открытые Библейские Истории (Open Bible Stories): 50 историй от Сотворения мира до Откровения, со ссылками на Библию. CC BY-SA 4.0. — Open Bible Stories in Russian: 50 Bible stories from Creation to Revelation, with Bible references.",
+      "catalog": {
+        "recommended": false,
+        "tags": [
+          "book"
+        ]
+      },
+      "checks": {}
+    },
+    {
+      "module_id": "book_obs_zh",
+      "language": "zh-Hans",
+      "type": "book",
+      "module_uuid": "e02f156b-3851-8845-826b-c1f15dba9ee6",
+      "source": {
+        "kind": "door43",
+        "id": "obs-zh",
+        "reference_locale": "zh-Hans"
+      },
+      "description": "开放圣经故事（Open Bible Stories）：从创造到启示录的50个圣经故事，附经文出处。正文称“上帝”。CC BY-SA 4.0。— Open Bible Stories in Simplified Chinese: 50 Bible stories from Creation to Revelation, with Bible references (uses 上帝 for God).",
+      "catalog": {
+        "recommended": false,
+        "tags": [
+          "book"
+        ]
+      },
+      "checks": {},
+      "columns": {
+        "full_name": "开放圣经故事（Open Bible Stories）"
+      }
+    },
+    {
+      "module_id": "bible_occb_s",
+      "language": "zh-Hans",
+      "type": "bible",
+      "module_uuid": "20e0ada2-0fe2-42a3-a59a-0e64e29a28d6",
+      "source": {
+        "kind": "sword",
+        "module": "cmncbs2022eb",
+        "url": "https://ebible.org/sword/zip/cmncbs2022eb.zip",
+        "sha256": "5c1327d44d01259675a11bb4ba886c1f7792ec9c5a65ce75870cb80e453aed70",
+        "repo_name": "eBible.org",
+        "repo_url": "https://ebible.org/sword/"
+      },
+      "description": "当代译本开放资源（简体），现代汉语意译本，共66卷，不含次经。依CC BY-SA 4.0发布；原作版权属Biblica, Inc.，可在www.biblica.com及open.bible免费获取。— Open Chinese Contemporary Bible (Simplified), a modern meaning-based translation, 66 books; CC BY-SA 4.0, original © Biblica, Inc., available free at www.biblica.com and open.bible.",
+      "catalog": {
+        "recommended": false,
+        "tags": [
+          "bible"
+        ]
+      },
+      "checks": {
+        "searches": [
+          "耶和华",
+          "\"不致灭亡\"",
+          "世人"
+        ],
+        "second_copy": {
+          "kind": "usfm",
+          "label": "eBible's USFM edition of the same text (cmncbs_usfm.zip)",
+          "url": "https://ebible.org/Scriptures/cmncbs_usfm.zip",
+          "sha256": "f292997ee3e9d7a048f9543333378120d2a51c5e9206f28bc9744761edfbdeff"
+        },
+        "expected_missing": {
+          "verse bridge in the source (USFM \\v a-b): the joined text is stored on the first verse of the bridge; list generated from eBible's cmncbs_usfm.zip": [
+            1013004,
+            1014002,
+            2001021,
+            2026027,
+            2027015,
+            2036032,
+            2038015,
+            3003015,
+            3004012,
+            3006003,
+            4001021,
+            4001023,
+            4001025,
+            4001027,
+            4001029,
+            4001031,
+            4001033,
+            4001035,
+            4001037,
+            4001039,
+            4001041,
+            4001043,
+            4004039,
+            4004040,
+            4004043,
+            4004044,
+            4004048,
+            4005013,
+            4005014,
+            4011009,
+            4014023,
+            5001033,
+            5013013,
+            5013018,
+            5015005,
+            5019003,
+            5019009,
+            5028014,
+            5028055,
+            5028057,
+            5030010,
+            6003015,
+            6008031,
+            6021002,
+            6021010,
+            7003002,
+            7020028,
+            9025031,
+            9030010,
+            10001016,
+            10003010,
+            10004007,
+            10007011,
+            10008012,
+            10013038,
+            11008042,
+            11011010,
+            11012014,
+            11013014,
+            11015028,
+            11018004,
+            12023023,
+            13008007,
+            13008009,
+            13016013,
+            13017010,
+            14003012,
+            14003013,
+            14010014,
+            14030019,
+            15002062,
+            15007009,
+            16003026,
+            16007064,
+            16011004,
+            17008012,
+            18038038,
+            18038040,
+            19001002,
+            19076009,
+            19080002,
+            19092003,
+            19102022,
+            19105006,
+            19107003,
+            19116019,
+            19132004,
+            19132005,
+            19135002,
+            19149007,
+            20026019,
+            21007028,
+            23004004,
+            23010002,
+            23065007,
+            24011022,
+            24017003,
+            24019002,
+            24027020,
+            24029002,
+            24032010,
+            24034019,
+            24036024,
+            24041014,
+            24043006,
+            24043007,
+            24051060,
+            26016057,
+            26041010,
+            27002029,
+            27002030,
+            36002002,
+            36002009,
+            41007026,
+            41009044,
+            41009046,
+            42001002,
+            42001003,
+            42001075,
+            42002037,
+            42011051,
+            43003024,
+            43004002,
+            43004003,
+            43004008,
+            43013024,
+            44001022,
+            44001025,
+            45001010,
+            45015019,
+            47001014,
+            47012004,
+            49003015,
+            51001004,
+            58007016,
+            58010020,
+            60003002,
+            61003012,
+            62003020,
+            65001025,
+            66001005,
+            66002027,
+            66021013
+          ]
+        }
+      }
+    },
+    {
+      "module_id": "book_pilgrim_ru",
+      "language": "ru",
+      "type": "book",
+      "module_uuid": "929d9c1a-a397-4b24-8217-16e9aa2015a8",
+      "source": {
+        "kind": "wikisource",
+        "id": "ru-pilgrim",
+        "reference_locale": "ru",
+        "reference_numbering": "synodal"
+      },
+      "description": "Джон Буньян, «Путешествие Пилигрима в Небесную страну», части I и II, в переводе Ю. Д. Засецкой (1878, 2-е изд. 1881), с жизнеописанием автора. Текст — общественное достояние; электронный текст Викитеки — CC BY-SA 4.0. — John Bunyan, The Pilgrim's Progress, parts I and II, in Yulia Zasetskaya's Russian translation (1878, 2nd ed. 1881); public-domain text, Wikisource transcription under CC BY-SA 4.0.",
+      "catalog": {
+        "recommended": true,
+        "tags": [
+          "book"
+        ]
+      },
+      "checks": {}
+    },
+    {
+      "module_id": "book_holywar_ru",
+      "language": "ru",
+      "type": "book",
+      "module_uuid": "d004d153-6d5f-43a8-b255-3a065564c75e",
+      "source": {
+        "kind": "wikisource",
+        "id": "ru-holywar",
+        "reference_locale": "ru",
+        "reference_numbering": "synodal"
+      },
+      "description": "Джон Буньян, «Духовная война» (The Holy War), в переводе Ю. Д. Засецкой (1878). Текст — общественное достояние; электронный текст Викитеки — CC BY-SA 4.0. — John Bunyan, The Holy War, in Yulia Zasetskaya's Russian translation (1878); public-domain text, Wikisource transcription under CC BY-SA 4.0.",
+      "catalog": {
+        "recommended": false,
+        "tags": [
+          "book"
+        ]
+      },
+      "checks": {}
+    },
+    {
+      "module_id": "commentary_tn_es",
+      "language": "es",
+      "type": "commentary",
+      "module_uuid": "6bcd8c03-ac8a-8b11-8a79-ae0bffbc2a1b",
+      "source": {
+        "kind": "door43",
+        "id": "tn-es",
+        "reference_locale": "es"
+      },
+      "description": "Notas de Traducción (translationNotes): notas versículo a versículo sobre el sentido del texto. Por ahora solo Rut, Jonás, Tito y 3 Juan. Fundación Idiomas Puentes, CC BY-SA 4.0. — translationNotes in Spanish: verse-by-verse notes on the meaning of the text; so far only Ruth, Jonah, Titus and 3 John.",
+      "catalog": {
+        "recommended": false,
+        "tags": [
+          "commentary"
+        ]
+      },
+      "checks": {}
+    },
+    {
+      "module_id": "quiz_tq_es",
+      "language": "es",
+      "type": "quiz",
+      "module_uuid": "a0c0eb4c-71ae-8fc9-9d1f-0efe199dbf09",
+      "source": {
+        "kind": "door43",
+        "id": "tq-es",
+        "reference_locale": "es"
+      },
+      "description": "Preguntas de Traducción (translationQuestions): preguntas y respuestas sobre el texto. Por ahora solo Rut, Jonás, Tito y 3 Juan. Fundación Idiomas Puentes, CC BY-SA 4.0. — translationQuestions in Spanish: comprehension questions and answers; so far only Ruth, Jonah, Titus and 3 John.",
+      "catalog": {
+        "recommended": false,
+        "tags": [
+          "quiz"
+        ]
+      },
+      "checks": {}
     }
   ]
 }
