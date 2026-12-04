@@ -81,6 +81,7 @@ function rangeIds(m, counts) {
 
 
 function inCounts(m, counts) {
+  if (m.verse === 0 || m.endVerse === 0) return false;
   const chapters = counts[m.book] || [];
   const endC = m.endChapter ?? m.chapter;
   return !(m.chapter > chapters.length || (m.verse && m.verse > chapters[m.chapter - 1])
@@ -119,7 +120,18 @@ function synodalResolver(tablePath, counts) {
 }
 
 /** Link references in the text segments of `html` that are not inside an <a>. */
-function linkHtml(html, engine, resolver, found, unresolved, locale) {
+const BARE_CUES = new Set([
+  // pt / es
+  'em', 'no', 'na', 'nos', 'nas', 'de', 'do', 'da', 'a', 'e', 'y', 'o', 'ou', 'en', 'el', 'del', 'al', 'ver', 'veja', 'vea', 'cf.', 'cf', 'comp.',
+  'versículo', 'versículos', 'versiculo', 'versículos.', 'capítulo', 'capítulos', 'v.', 'vv.', 'cap.', 'também', 'también',
+  // ru
+  'в', 'во', 'и', 'с', 'со', 'см.', 'ст.', 'стт.', 'стих', 'стихе', 'стихи', 'стихах', 'стихам', 'cтихи', 'гл.', 'главе', 'также', 'тж.', 'ср.',
+]);
+
+// "<not a digit or colon>C:V[-V | -C:V]" with nothing digit-like after it.
+const BARE_REF = /(^|[^\d:\p{L}.])(\d{1,3}):(\d{1,3})(?:\s?[-–]\s?(\d{1,3})(?::(\d{1,3}))?)?(?![\d:])/gu;
+
+function linkHtml(html, engine, resolver, found, unresolved, locale, ctxBook) {
   const parts = html.split(/(<[^>]+>)/);
   let inAnchor = 0;
   for (let i = 0; i < parts.length; i++) {
@@ -131,12 +143,28 @@ function linkHtml(html, engine, resolver, found, unresolved, locale) {
     }
     if (inAnchor || !p.trim()) continue;
     const matches = engine.scan(p).filter((m) => m.book >= 1 && m.book <= 66 && m.chapter >= 1);
+    // A commentary entry citing its own book writes the bare "em 1:49" /
+    // "в 2:20": link those to the entry's book (marked bare, no book fix-ups).
+    if (ctxBook) {
+      for (const b of p.matchAll(BARE_REF)) {
+        const start = b.index + b[1].length;
+        const end = b.index + b[0].length;
+        if (matches.some((m) => start < m.end && end > m.start)) continue;
+        // Only after punctuation or a cue word ("em", "в", "versículo", "ст."),
+        // never after a word that may be a book name the engine did not know.
+        const word = (/([\p{L}.]+)\s*$/u.exec(p.slice(0, start)) || [])[1];
+        if (word && !BARE_CUES.has(word.toLowerCase())) continue;
+        matches.push({ start, end, text: b[0].slice(b[1].length), book: ctxBook, chapter: Number(b[2]), verse: Number(b[3]),
+          endChapter: b[5] ? Number(b[4]) : undefined, endVerse: b[5] ? Number(b[5]) : (b[4] ? Number(b[4]) : undefined), bare: true });
+      }
+      matches.sort((x, y) => x.start - y.start);
+    }
     let out = '';
     let pos = 0;
     const covered = [];
     let prev = null;
     for (const raw of matches) {
-      const f = fixBook(locale, raw, p.slice(0, raw.start), prev);
+      const f = raw.bare ? { book: raw.book, fixed: false } : fixBook(locale, raw, p.slice(0, raw.start), prev);
       prev = { ...f, engineBook: raw.book };
       if (f.book == null) {
         unresolved.push({ text: raw.text, reason: 'book name ambiguous in context (e.g. "послания Иоанна" without a number)' });
@@ -155,7 +183,7 @@ function linkHtml(html, engine, resolver, found, unresolved, locale) {
       out += p.slice(pos, m.start) + `<a href="${href}" class="scripture-link">${p.slice(m.start, m.end)}</a>`;
       pos = m.end;
       covered.push([m.start, m.end]);
-      found.push({ start, end, text: m.text });
+      found.push({ start, end, text: m.text, bare: !!m.bare });
     }
     out += p.slice(pos);
     // What looks like a reference in this segment but was not linked.
@@ -204,7 +232,8 @@ async function main() {
   if (info.compression && info.compression !== 'none') throw new Error('compressed module: link before compressing');
 
   const report = { module: dbPath, locale: opt.locale, numbering: resolver.name, entries: 0, entries_changed: 0, links_added: 0, unresolved: [] };
-  const rows = db.prepare(`SELECT ${shape.id} AS id, ${shape.columns.join(', ')} FROM ${shape.table}`).all();
+  const extra = shape.table === 'commentary_entry' ? ', verse_id_start' : '';
+  const rows = db.prepare(`SELECT ${shape.id} AS id, ${shape.columns.join(', ')}${extra} FROM ${shape.table}`).all();
   const nextSort = db.prepare('SELECT COALESCE(MAX(sort_order) + 1, 0) AS n FROM verse_link WHERE source_type = ? AND source_id = ?');
   const insert = db.prepare('INSERT INTO verse_link (source_type, source_id, verse_id_start, verse_id_end, link_type, sort_order, context) VALUES (?, ?, ?, ?, ?, ?, ?)');
   const updates = [];
@@ -216,7 +245,8 @@ async function main() {
     for (const col of shape.columns) {
       const html = row[col];
       if (typeof html !== 'string' || !html) continue;
-      const linked = linkHtml(html, engine, resolver, found, unresolved, opt.locale);
+      const ctxBook = shape.table === 'commentary_entry' && row.verse_id_start ? Math.floor(row.verse_id_start / 1e6) : null;
+      const linked = linkHtml(html, engine, resolver, found, unresolved, opt.locale, ctxBook);
       if (linked !== html) changed[col] = linked;
     }
     for (const u of unresolved) report.unresolved.push({ entry: row.id, ...u });
@@ -237,6 +267,7 @@ async function main() {
   }
   report.entries_changed = updates.length;
   report.links_added = updates.reduce((n, u) => n + u.found.length, 0);
+  report.same_book_links = updates.reduce((n, u) => n + u.found.filter((f) => f.bare).length, 0);
   db.close();
 
   if (!opt.dryRun) {
