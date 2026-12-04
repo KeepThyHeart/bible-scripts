@@ -40,14 +40,25 @@ node scripts/languages/verify-catalog.js --work $W/build
 
 ## Local install check
 
-Serve the catalog tree and install from it with the app's own setup script, in a scratch copy of the app:
+The app's setup script refuses plain HTTP and looks for `index.json` beside the catalog URL it is given, so serve the whole tree (index at the root, as on the production host) over HTTPS with a throwaway certificate:
 
 ```bash
-cp $W/build/reference/catalog-en.json $W/build/catalog/modules/en/catalog.json   # so index.json resolves
-(cd $W/build/catalog && python3 -m http.server 8765 --bind 127.0.0.1) &
-cd $W/bible-app && node scripts/init/index.js --target=web --data-dir=$W/install --modules-dir=$W/install \
-  --catalog=http://127.0.0.1:8765/modules/es/catalog.json --select=RV1909,TW-ES --yes
+cp $W/build/reference/catalog-en.json $W/build/catalog/modules/en/catalog.json   # so index.json's English entry resolves
+openssl req -x509 -newkey rsa:2048 -nodes -keyout $W/tls/key.pem -out $W/tls/cert.pem -days 2 \
+  -subj /CN=localhost -addext subjectAltName=IP:127.0.0.1
+python3 - $W/build/catalog <<'PY' &    # HTTPS static server on 127.0.0.1:8765
+import http.server, ssl, sys, functools
+h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=sys.argv[1])
+s = http.server.ThreadingHTTPServer(('127.0.0.1', 8765), h)
+c = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); c.load_cert_chain('$W/tls/cert.pem', '$W/tls/key.pem')
+s.socket = c.wrap_socket(s.socket, server_side=True); s.serve_forever()
+PY
+cd $W/bible-app && NODE_EXTRA_CA_CERTS=$W/tls/cert.pem node scripts/init/index.js --target=web \
+  --data-dir=$W/install --modules-dir=$W/install/modules --catalog=https://127.0.0.1:8765/ \
+  --select=RV1909,RV1865,TW-ES,ALMEIDA1911,BLIVRE,TW-PT,CUV-S,RST,TW-RU --yes
 ```
+
+It reports the index and every catalog as UNSIGNED (expected until Peter signs them), downloads each payload, checks its checksum, registers it in `main.db` and builds its keyword index.
 
 ## Adding a language
 
