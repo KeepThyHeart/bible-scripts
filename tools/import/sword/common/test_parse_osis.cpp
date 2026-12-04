@@ -85,6 +85,15 @@ int main() {
                  "\xE3\x80\x8C@0-0 \xE7\xA5\x9E@1-1 \xE7\x88\xB1@1-1 \xE4\xB8\x96\xE4\xBA\xBA@1-1 ");
     }
 
+    // Tense-voice-mood codes in lemma= become morphology; FHL 9000+ codes are dropped.
+    {
+        const SwordCommon::OsisVerseResult r = SwordCommon::parseOsisVerse(
+            "<w lemma=\"strong:H01254 strong:H8804 strong:H0853\">created</w> <w lemma=\"strong:H09001 strong:H0776\">earth</w>");
+        std::string got;
+        for (const auto& w : r.interlinear) got += w.allStrongs + "/" + w.morphology + " ";
+        expectEq("tvm and fhl codes", got, "H01254 H0853/TH8804 H0776/ ");
+    }
+
     if (failures == 0) std::cout << "all parseOsisVerse tests passed" << std::endl;
     return failures == 0 ? 0 : 1;
 }

@@ -512,6 +512,26 @@ namespace SwordCommon {
          * Extract every Strong's number from a `lemma` attribute value.
          * "strong:G3588 strong:G2316 lemma.TR:o lemma.TR:qeos" -> {"G3588","G2316"}
          */
+        /**
+         * 0: a Strong's number (H1-H8674, G1-G5624, any letter suffix);
+         * 1: a tense-voice-mood code written as a number (H8675-H8999, G5625-G5999);
+         * 2: anything else (FHL's 9000+ prefix codes, malformed).
+         */
+        int strongsKind(const std::string& num) {
+            if (num.size() < 2) return 2;
+            size_t i = 1;
+            int n = 0;
+            while (i < num.size() && std::isdigit(static_cast<unsigned char>(num[i])) && n < 100000) {
+                n = n * 10 + (num[i] - '0');
+                i++;
+            }
+            if (i == 1 || n == 0) return 2;
+            const int max = num[0] == 'H' ? 8674 : 5624;
+            if (n <= max) return 0;
+            if (n <= (num[0] == 'H' ? 8999 : 5999)) return 1;
+            return 2;
+        }
+
         std::vector<std::string> extractStrongs(const std::string& lemmaValue) {
             std::vector<std::string> numbers;
             size_t pos = 0;
@@ -987,7 +1007,18 @@ namespace SwordCommon {
                     std::string lemma = tagAttr(body, "lemma");
                     if (lemma.empty()) lemma = tagAttr(body, "savlm");
 
-                    const std::vector<std::string> strongs = extractStrongs(lemma);
+                    // Only numbers inside Strong's own ranges are Strong's numbers.
+                    // Some sources (FHL's ChiUns) put the tense-voice-mood codes
+                    // (H8675+, G5625+) in lemma= too; those become morphology in
+                    // the KJV's own form ("TH8804"), and FHL's private 9000+ codes
+                    // (Hebrew prefixes) are dropped.
+                    std::vector<std::string> strongs;
+                    std::string tvm;
+                    for (const std::string& n : extractStrongs(lemma)) {
+                        const int kind = strongsKind(n);
+                        if (kind == 0) strongs.push_back(n);
+                        else if (kind == 1) tvm += (tvm.empty() ? "T" : " T") + n;
+                    }
                     if (!strongs.empty()) {
                         rec.strongsNumber = strongs[0];
                         for (size_t s = 0; s < strongs.size(); s++) {
@@ -998,6 +1029,7 @@ namespace SwordCommon {
                     rec.originalWord = extractOriginalWord(lemma);
                     rec.originalWords = extractOriginalWords(lemma);
                     rec.morphology = stripMorphPrefixes(tagAttr(body, "morph"));
+                    if (rec.morphology.empty() && !tvm.empty()) rec.morphology = tvm;
                     rec.startWord = result.wordCount;
                     rec.textStart = textPos();
 
