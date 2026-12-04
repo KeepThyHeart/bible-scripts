@@ -68,6 +68,23 @@ int main() {
     fmt("1 &lt; 2 and 3 &gt; 2", &text);
     expectEq("comparison words kept", text, "1 2 and 3 2");
 
+    // Glosses: English keeps the clean-text words an element covers; text
+    // without spaces (Chinese) gets each element's own text, while offsets
+    // stay whitespace-word offsets.
+    {
+        const SwordCommon::OsisVerseResult en = SwordCommon::parseOsisVerse(
+            "<w lemma=\"strong:G2316\">God,</w> <w lemma=\"strong:G25\">loved</w>");
+        expectEq("english gloss", en.interlinear.size() == 2 ? en.interlinear[0].gloss + "|" + en.interlinear[1].gloss : "?",
+                 "God,|loved");
+        const SwordCommon::OsisVerseResult zh = SwordCommon::parseOsisVerse(
+            "\xE3\x80\x8C<w lemma=\"strong:G1063\"></w>\xE3\x80\x80<w lemma=\"strong:G2316\">\xE7\xA5\x9E</w>"
+            "<w lemma=\"strong:G25\">\xE7\x88\xB1</w><w lemma=\"strong:G2889\">\xE4\xB8\x96\xE4\xBA\xBA</w>\xEF\xBC\x8C");
+        std::string glosses;
+        for (const auto& w : zh.interlinear) glosses += w.gloss + "@" + std::to_string(w.startWord) + "-" + std::to_string(w.endWord) + " ";
+        expectEq("chinese glosses", glosses,
+                 "\xE3\x80\x8C@0-0 \xE7\xA5\x9E@1-1 \xE7\x88\xB1@1-1 \xE4\xB8\x96\xE4\xBA\xBA@1-1 ");
+    }
+
     if (failures == 0) std::cout << "all parseOsisVerse tests passed" << std::endl;
     return failures == 0 ? 0 : 1;
 }

@@ -639,6 +639,32 @@ namespace SwordCommon {
             return false;
         }
 
+        /** `text` without leading/trailing whitespace, ASCII or U+3000. */
+        std::string trimCopy(const std::string& text) {
+            size_t a = 0, b = text.size();
+            while (a < b && std::isspace(static_cast<unsigned char>(text[a]))) a++;
+            while (b > a && std::isspace(static_cast<unsigned char>(text[b - 1]))) b--;
+            // U+3000 IDEOGRAPHIC SPACE (E3 80 80) at either end.
+            while (b - a >= 3 && text.compare(a, 3, "\xE3\x80\x80") == 0) a += 3;
+            while (b - a >= 3 && text.compare(b - 3, 3, "\xE3\x80\x80") == 0) b -= 3;
+            return text.substr(a, b - a);
+        }
+
+        /** True when `text` holds a CJK ideograph or kana (UTF-8 U+3040-U+9FFF, U+F900-U+FAFF, U+20000+). */
+        bool containsCjk(const std::string& text) {
+            for (size_t i = 0; i < text.size(); i++) {
+                const unsigned char c = static_cast<unsigned char>(text[i]);
+                if (c == 0xE3 && i + 1 < text.size() && static_cast<unsigned char>(text[i + 1]) >= 0x81) return true;
+                if (c >= 0xE4 && c <= 0xE9) return true;
+                if (c == 0xEF && i + 1 < text.size()) {
+                    const unsigned char d = static_cast<unsigned char>(text[i + 1]);
+                    if (d >= 0xA4 && d <= 0xAB) return true;
+                }
+                if (c == 0xF0 && i + 1 < text.size() && static_cast<unsigned char>(text[i + 1]) >= 0xA0) return true;
+            }
+            return false;
+        }
+
         /** Split clean text (single-space separated) into words. */
         std::vector<std::string> splitWords(const std::string& text) {
             std::vector<std::string> words;
@@ -788,6 +814,14 @@ namespace SwordCommon {
             result.text += currentWord;
             currentWord.clear();
             result.wordCount++;
+        };
+
+        // Where the next kept character will sit in the final result.text
+        // (result.text, the separating space flushWord will add, currentWord).
+        // A <w> element's own text is result.text[textStart, textEnd): its
+        // gloss in scripts written without spaces (see finalisation below).
+        auto textPos = [&]() -> size_t {
+            return result.text.size() + ((result.wordCount > 0 && !currentWord.empty()) ? 1 : 0) + currentWord.size();
         };
 
         auto appendText = [&](const std::string& chunk) {
@@ -940,6 +974,7 @@ namespace SwordCommon {
                             // A <w> that closes mid-word still covers that word.
                             rec.endWord = currentWord.empty() ? result.wordCount - 1 : result.wordCount;
                             rec.hasGloss = true;
+                            rec.textEnd = textPos();
                             if (rec.endWord >= rec.startWord && !rec.strongsNumber.empty()) {
                                 result.interlinear.push_back(rec);
                             }
@@ -964,6 +999,7 @@ namespace SwordCommon {
                     rec.originalWords = extractOriginalWords(lemma);
                     rec.morphology = stripMorphPrefixes(tagAttr(body, "morph"));
                     rec.startWord = result.wordCount;
+                    rec.textStart = textPos();
 
                     if (selfClosing) {
                         // No English equivalent (e.g. a Greek article). Anchor it to
@@ -1391,10 +1427,20 @@ namespace SwordCommon {
                 if (rec.endWord < rec.startWord) rec.endWord = rec.startWord;
 
                 if (rec.hasGloss) {
+                    if (rec.textEnd > rec.textStart && rec.textEnd <= result.text.size()) {
+                        rec.elementText = trimCopy(result.text.substr(rec.textStart, rec.textEnd - rec.textStart));
+                    }
                     std::string gloss;
                     for (int wi = rec.startWord; wi <= rec.endWord; wi++) {
                         if (!gloss.empty()) gloss += ' ';
                         gloss += words[static_cast<size_t>(wi)];
+                    }
+                    // Chinese/Japanese text has no spaces, so one "word" can be a
+                    // whole clause holding many <w> elements; the element's own
+                    // text is then the meaningful gloss. Word offsets still address
+                    // whitespace words (the app's index space).
+                    if (!rec.elementText.empty() && containsCjk(rec.elementText) && rec.elementText != gloss) {
+                        gloss = rec.elementText;
                     }
                     rec.gloss = gloss;
                 }

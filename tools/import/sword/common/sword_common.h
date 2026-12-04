@@ -162,6 +162,9 @@ namespace SwordCommon {
         std::vector<std::string> originalWords;  // every lemma.TR:/lemma: value, in attribute order
         std::string gloss;           // the clean-text words this element covers
         bool hasGloss = false;       // false for self-closing <w/> (no English equivalent)
+        size_t textStart = 0;        // byte range of the element's own text in the clean text
+        size_t textEnd = 0;
+        std::string elementText;     // the element's own text, whitespace trimmed
     };
 
     /**
