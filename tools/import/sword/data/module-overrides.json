@@ -123,8 +123,8 @@
     "author": "Chinese Union Version translators",
     "publisher": "Faith Hope Love (信望愛, FHL), bible.fhl.net",
     "year_published": 1919,
-    "description": "Chinese Union Version (1919), Simplified script, with Strong's numbers and Robinson morphology. The CUV text is public domain; the Strong's tagging is the work of Faith Hope Love (FHL, bible.fhl.net) and is licensed under the GNU Free Documentation License 1.1 or later.",
-    "copyright": "CUV text: public domain. Strong's number tagging: Faith Hope Love (信望愛, FHL), bible.fhl.net, GNU Free Documentation License 1.1 or later.",
+    "description": "Chinese Union Version (1919), Simplified script (神 edition), with Strong's numbers and Robinson morphology. The 1919 translation is public domain; FHL's digital text and its Strong's tagging are licensed under the GNU Free Documentation License 1.1 or later.",
+    "copyright": "Chinese Union Version (1919): public domain. FHL digital text, Strong's numbers and morphology: Faith Hope Love (信望愛, FHL), bible.fhl.net, GNU Free Documentation License 1.1 or later.",
     "license_spdx": "GFDL-1.1-or-later",
     "license_url": "https://www.gnu.org/licenses/old-licenses/fdl-1.1.html",
     "source_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/ChiUns.zip"
@@ -132,14 +132,16 @@
    "metadata": {
     "attribution": "Strong's number tagging by Faith Hope Love (信望愛, FHL), http://bible.fhl.net . Please do not remove this attribution.",
     "notices": [
-     "The Strong's number tagging of this module is copyright Faith Hope Love (FHL) and is distributed under the terms of the GNU Free Documentation License, Version 1.1 or any later version published by the Free Software Foundation (https://www.gnu.org/licenses/old-licenses/fdl-1.1.html). A copy of the licence must accompany redistribution of the tagged text."
+     "The digital text and Strong's number tagging of this module are copyright Faith Hope Love (FHL) and are distributed under the terms of the GNU Free Documentation License, Version 1.1 or any later version published by the Free Software Foundation (https://www.gnu.org/licenses/old-licenses/fdl-1.1.html). A copy of the licence must accompany redistribution."
     ],
     "component_licenses": {
-     "text": "PD",
+     "translation_1919": "PD",
+     "fhl_digital_text": "GFDL-1.1-or-later",
      "strongs_tags": "GFDL-1.1-or-later"
     },
     "modifications": "Converted from the SWORD module ChiUns to the Bible app module format. Footnotes and cross-reference notes are not carried over; verse numbering is mapped to KJV English where the source differs.",
-    "original_source": "http://bible.fhl.net"
+    "original_source": "http://bible.fhl.net",
+    "licence_evidence": "FHL copyright page https://www.fhl.net/main/fhl/fhl8.html: 'FHL和合本聖經內文、FHL註釋、FHL-SN、FHL字典…採用 GNU Free Documentation License 1.1或任何更新版本' (task 0245 dossier). The CrossWire .conf's 'Public Domain' covers the 1919 translation only."
    }
   },
   "cmncbt2023eb": {

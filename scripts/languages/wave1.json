@@ -192,7 +192,7 @@
         "repo_name": "CrossWire Bible Society",
         "repo_url": "https://crosswire.org/sword/"
       },
-      "description": "和合本（1919），简体字，神版，附斯特朗编号和Robinson词形分析。和合本经文属公有领域；斯特朗编号标注由信望爱（FHL）制作，依GNU自由文档许可证发布。— Chinese Union Version (1919), Simplified, 神 edition, with Strong's numbers; text public domain, Strong's tagging by FHL under the GNU FDL.",
+      "description": "和合本（1919），简体字，神版，附斯特朗编号和Robinson词形分析。1919年译本属公有领域；信望爱（FHL）的电子文本及斯特朗编号标注依GNU自由文档许可证（1.1或更新版本）发布。— Chinese Union Version (1919), Simplified, 神 edition, with Strong's numbers; the 1919 translation is public domain, FHL's digital text and Strong's tagging are under the GNU FDL 1.1 or later.",
       "catalog": {"recommended": true, "tags": ["bible"], "features": ["strongs_numbers", "interlinear", "morphology"]},
       "checks": {
         "searches": ["耶和华", "\"神爱世人\"", "世人"],
