@@ -400,6 +400,25 @@ Block-level properties: `paragraph_start` (`\p`), `lines` — per-line word
 ranges at levels 1-3 (`\q1`-`\q3`), one entry per `<l>` in the source —
 and `heading` (`\d`/`\s`). Selah (`\qs`) is a `musical_direction` span.
 
+### Hebrew words for the Old Testament rows (`add-oshb-hebrew.py`)
+
+The SWORD KJV carries a Greek surface word for the New Testament rows only. After conversion,
+`add-oshb-hebrew.py` aligns each verse's H-numbered rows to the Open Scriptures Hebrew Bible
+(WLC) words of the same verse and writes the pointed Hebrew word into `original_word`:
+
+```bash
+git clone https://github.com/openscriptures/morphhb && git -C morphhb checkout db6c5c9b46b8f39346f10915ddb1a70dcd429901
+./add-oshb-hebrew.py --db bible_kjv.db --morphhb morphhb --content-version 3.1.1 --report report.json
+python3 -m unittest test_add_oshb_hebrew -v      # tests
+```
+
+The method (Strong's number match, verse map, monotone pairing, what the Hebrew text keeps) is
+in the script's docstring. Licence: WLC text is public domain; OSHB lemma data (used to align) is
+CC BY 4.0, credit "the Open Scriptures Hebrew Bible Project". The script records the source,
+commit and credit in `module_info.metadata` (`hebrew_source`, `component_licenses`, `attribution`)
+and `copyright`. Hebrew-script lexicon headwords for the app's fallback come from
+`../dictionary/add-hebrew-lemmas.py` (openscriptures/HebrewLexicon, same licence).
+
 ### Known limitations
 
 **Mid-verse paragraph breaks** are not representable in a verse-keyed row. A

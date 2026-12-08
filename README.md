@@ -208,3 +208,5 @@ the official published file, so it matches it exactly, with the same `module_uui
 `content_version` to 1.1 and sets `content_sha256` with the v0.2 formula (`topic.name` and
 `topic.content` by `topic_id`; `scripts/lib/content-digest.js`). `validate-module.js` checks it,
 including the digest.
+
+The KJV module's Old Testament interlinear Hebrew words come from the [Open Scriptures Hebrew Bible](https://github.com/openscriptures/morphhb) (WLC text: public domain; lemma data: CC BY 4.0, credit the Open Scriptures Hebrew Bible Project), added by `tools/import/sword/bible/add-oshb-hebrew.py` (pinned commit `db6c5c9b46b8f39346f10915ddb1a70dcd429901`). The Hebrew headwords in the Strong's Hebrew lexicon come from [openscriptures/HebrewLexicon](https://github.com/openscriptures/HebrewLexicon) (CC BY 4.0, commit `21c9add13bc727d3a951361778e97e3ff7afd1ce`) via `tools/import/sword/dictionary/add-hebrew-lemmas.py`.
