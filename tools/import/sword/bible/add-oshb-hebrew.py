@@ -375,6 +375,11 @@ def record_provenance(db, content_version):
         m['attribution'] = ((m['attribution'] + ' ') if m.get('attribution') else '') + attribution
     db.execute('UPDATE module_info SET copyright = ?, metadata = ? WHERE info_id = 1',
                (copyright_, json.dumps(m, ensure_ascii=False, separators=(',', ':'))))
+    # Both licences apply at once (text licence AND the OSHB CC BY 4.0 data).
+    spdx = db.execute('SELECT license_spdx FROM module_info WHERE info_id = 1').fetchone()[0] or ''
+    if 'CC-BY-4.0' not in spdx:
+        db.execute('UPDATE module_info SET license_spdx = ? WHERE info_id = 1',
+                   ((spdx + ' AND CC-BY-4.0') if spdx else 'CC-BY-4.0',))
     if content_version:
         db.execute('UPDATE module_info SET content_version = ? WHERE info_id = 1', (content_version,))
 

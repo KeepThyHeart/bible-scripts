@@ -416,7 +416,7 @@ The method (Strong's number match, verse map, monotone pairing, what the Hebrew 
 in the script's docstring. Licence: WLC text is public domain; OSHB lemma data (used to align) is
 CC BY 4.0, credit "the Open Scriptures Hebrew Bible Project". The script records the source,
 commit and credit in `module_info.metadata` (`hebrew_source`, `component_licenses`, `attribution`)
-and `copyright`. Hebrew-script lexicon headwords for the app's fallback come from
+and `copyright`, and append `AND CC-BY-4.0` to `license_spdx` (KJV: `GPL-2.0-or-later AND CC-BY-4.0`). Hebrew-script lexicon headwords for the app's fallback come from
 `../dictionary/add-hebrew-lemmas.py` (openscriptures/HebrewLexicon, same licence).
 
 ### Known limitations

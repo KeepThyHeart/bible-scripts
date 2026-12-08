@@ -97,6 +97,10 @@ def main():
         m["attribution"] = ("Hebrew lemmas: Open Scriptures Hebrew Bible Project (CC BY 4.0), "
                             "https://github.com/openscriptures/HebrewLexicon")
         db.execute("update module_info set copyright=?, metadata=?", (copyright_, json.dumps(m, ensure_ascii=False)))
+        # Both licences apply at once (the lexicon text AND the CC BY 4.0 Hebrew headwords).
+        spdx = (db.execute("select license_spdx from module_info").fetchone()[0] or "")
+        if "CC-BY-4.0" not in spdx:
+            db.execute("update module_info set license_spdx=?", ((spdx + " AND CC-BY-4.0") if spdx else "CC-BY-4.0",))
         if a.content_version:
             db.execute("update module_info set content_version=?", (a.content_version,))
         db.execute("update module_info set content_sha256=?", (content_sha256(db),))
