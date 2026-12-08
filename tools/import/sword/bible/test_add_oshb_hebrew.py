@@ -45,6 +45,11 @@ class Parsing(unittest.TestCase):
         self.assertEqual(toks[0][1].text, 'הַיְשַׁר')
         self.assertEqual(toks[0][1].numbers, {3474, 3475})
 
+    def test_ketiv_maqqef_qere(self):
+        toks = verse('<w type="x-ketiv" lemma="1931">הוא</w><seg type="x-maqqef">־</seg><note type="variant">'
+                     '<rdg type="x-qere"><w lemma="1931">הִיא</w></rdg></note>')
+        self.assertEqual([t[1].text for t in toks], ['הִיא'])
+
     def test_note_tokens(self):
         toks = verse('<note>KJV:Ps.3.1</note><w lemma="3068">יְהוָה</w>')
         self.assertEqual(toks[0], ('note', 'Ps.3.1'))
@@ -56,6 +61,9 @@ class Pools(unittest.TestCase):
         wlc = {
             'Ps.3.1': [('slot', S('title', [4210]))],
             'Ps.3.2': [('note', 'Ps.3.1'), ('slot', S('a', [3068]))],
+            'Ps.51.1': [('slot', S('t1', [1]))],
+            'Ps.51.2': [('slot', S('t2', [2]))],
+            'Ps.51.3': [('note', 'Ps.51.1'), ('slot', S('v', [3]))],
             'Ps.23.1': [('slot', S('t', [4210])), ('note', 'Ps.23.1'), ('slot', S('b', [7462]))],
             'Mal.3.19': [('note', 'Mal.4.1'), ('slot', S('m', [3588]))],
             'Gen.32.1': [('slot', S('g', [1]))],
@@ -63,7 +71,8 @@ class Pools(unittest.TestCase):
         }
         pools, titles = oshb.build_pools(wlc, {'Gen.32.1': 'Gen.31.55'})
         self.assertEqual([s.text for s in pools['Ps.3.1']], ['a'])
-        self.assertEqual(titles, ['Ps.3.1'])
+        self.assertEqual(titles, ['Ps.3.1', 'Ps.51.1', 'Ps.51.2'])
+        self.assertEqual([s.text for s in pools['Ps.51.1']], ['v'])
         self.assertEqual([s.text for s in pools['Mal.4.1']], ['m'])
         self.assertEqual([s.text for s in pools['Gen.31.55']], ['g'])
         self.assertEqual([s.text for s in pools['Isa.63.19']], ['x'])
@@ -110,9 +119,9 @@ class EndToEnd(unittest.TestCase):
                 '<verseMap xmlns="http://www.APTBibleTools.com/namespace"></verseMap>')
             db = sqlite3.connect(':memory:')
             db.executescript('CREATE TABLE interlinear_word (interlinear_id INTEGER PRIMARY KEY, verse_id INT, '
-                             'word_position_start INT, strongs_number TEXT, original_word TEXT);')
-            db.executemany('INSERT INTO interlinear_word VALUES (?,?,?,?,?)',
-                           [(1, 1001001, 0, 'H07225', 'stale'), (2, 43003016, 0, 'G3056', 'λόγος')])
+                             'word_position_start INT, word_position_end INT, strongs_number TEXT, original_word TEXT);')
+            db.executemany('INSERT INTO interlinear_word VALUES (?,?,?,?,?,?)',
+                           [(1, 1001001, 0, 2, 'H07225', 'stale'), (2, 43003016, 0, 0, 'G3056', 'λόγος')])
             stats = oshb.fill(db, d + '/wlc')
             self.assertEqual(stats['matched'], 1)
             got = dict(db.execute('SELECT interlinear_id, original_word FROM interlinear_word'))

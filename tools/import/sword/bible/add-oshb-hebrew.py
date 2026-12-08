@@ -81,10 +81,11 @@ EQUIVALENT_NUMBERS = {582: (376,), 3169: (2396,), 1928: (1909,)}
 
 MORPHHB_COMMIT = 'db6c5c9b46b8f39346f10915ddb1a70dcd429901'
 MORPHHB_URL = 'https://github.com/openscriptures/morphhb'
-NOTICE = ('Hebrew words of the Old Testament interlinear: Open Scriptures Hebrew Bible Project '
-          '(OSHB, ' + MORPHHB_URL + '), based on the Westminster Leningrad Codex. WLC text: public '
-          'domain. Lemma data used to align the words: CC BY 4.0 '
-          '(https://creativecommons.org/licenses/by/4.0/).')
+NOTICE = ('Hebrew words of the Old Testament interlinear: original work of the Open Scriptures Hebrew '
+          'Bible available at ' + MORPHHB_URL + ' (Open Scriptures Hebrew Bible Project), based on the '
+          'Westminster Leningrad Codex. WLC text: public domain. Lemma data used to align the words: '
+          'CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes: cantillation accents and '
+          'morpheme separators removed; words aligned to the KJV Strong\'s numbers.')
 
 _ACCENTS = re.compile('[֑-֯]')
 _NUMBER = re.compile(r'^(\d+)')
@@ -185,7 +186,10 @@ def read_wlc_verse(verse):
                     continue
                 for qw in rdg.iter(OSIS + 'w'):
                     q = _word(qw)
-                    prev = tokens[-1] if tokens else None
+                    back = len(tokens) - 1
+                    while back >= 0 and tokens[back][0] == 'maqqef':
+                        back -= 1  # ketiv - maqqef - qere note
+                    prev = tokens[back] if back >= 0 else None
                     if prev and prev[0] == 'slot' and len(prev) > 2 and prev[2]:
                         # qere of the preceding ketiv: show the read, pointed word, answer to both numbers
                         prev[1] = Slot(q.text, prev[1].numbers | q.numbers, q.plus)
@@ -225,15 +229,23 @@ def build_pools(wlc, verse_map):
     map, else of the same number. After a `KJV:` note inside the verse, to that note's verse.
     A verse with no note that shares its number with a note target is a Psalm title.
     """
-    note_targets = {strip_part(x) for toks in wlc.values() for k, x in toks if k == 'note'}
+    # Psalms: the verse (number) of each chapter where the KJV verse 1 begins; a note-less verse
+    # before it is a title (Ps 3:1, and both title verses of Ps 51, 52, 54, 60)
+    first_verse_at = {}
+    for ref, toks in wlc.items():
+        for k, x in toks:
+            if k == 'note' and re.fullmatch(r'Ps\.\d+\.1', strip_part(x)):
+                first_verse_at.setdefault(strip_part(x), int(ref.split('.')[2]))
     pools = collections.defaultdict(list)
     titles = []
     for ref, toks in wlc.items():
         has_note = any(k == 'note' for k, _ in toks)
         target = verse_map.get(ref, ref)
-        if not has_note and target in note_targets and target == ref and ref.startswith('Ps.'):
-            titles.append(ref)
-            continue
+        if ref.startswith('Ps.') and not has_note:
+            _, c, v = ref.split('.')
+            if int(v) < first_verse_at.get('Ps.%s.1' % c, 0):
+                titles.append(ref)
+                continue
         for kind, x in toks:
             if kind == 'note':
                 target = strip_part(x)
@@ -312,20 +324,29 @@ def fill(db, wlc_dir):
     cur = db.cursor()
     cur.execute("UPDATE interlinear_word SET original_word = NULL WHERE verse_id < 40000000 "
                 "AND strongs_number LIKE 'H%'")
-    rows = cur.execute("SELECT interlinear_id, verse_id, strongs_number FROM interlinear_word "
+    rows = cur.execute("SELECT interlinear_id, verse_id, strongs_number, word_position_start, word_position_end FROM interlinear_word "
                        "WHERE verse_id < 40000000 AND strongs_number LIKE 'H%' "
                        "ORDER BY verse_id, word_position_start, interlinear_id").fetchall()
     by_verse = collections.OrderedDict()
-    for rid, vid, strongs in rows:
-        by_verse.setdefault(vid, []).append((rid, int(re.sub(r'\D', '', strongs) or 0)))
+    for rid, vid, strongs, ws, we in rows:
+        by_verse.setdefault(vid, []).append((rid, int(re.sub(r'\D', '', strongs) or 0), ws, we))
     stats = {'rows': len(rows), 'matched': 0, 'unmatched': collections.Counter(),
              'unmatched_numbers': collections.Counter(), 'verses': len(by_verse), 'psalm_titles_left_out': len(titles)}
     updates = []
     for vid, vrows in by_verse.items():
         ref = kjv_ref(vid)
         slots = pools.get(ref, [])
-        pairing = align([n for _, n in vrows], slots)
-        for (rid, num), k in zip(vrows, pairing):
+        pairing = align([r[1] for r in vrows], slots)
+        # a slot that carries two numbers (compound name, ketiv/qere) also serves the second KJV
+        # row on the same English words (Isa 7:14 "Immanuel" H6005 + H410)
+        for i, (rid, num, ws, we) in enumerate(vrows):
+            if pairing[i] is None:
+                for j, (_, _, ws2, we2) in enumerate(vrows):
+                    k2 = pairing[j]
+                    if k2 is not None and (ws2, we2) == (ws, we) and num in slots[k2].numbers:
+                        pairing[i] = k2
+                        break
+        for (rid, num, _, _), k in zip(vrows, pairing):
             if k is None:
                 stats['unmatched'][classify_unmatched(num, slots, ref in pools)] += 1
                 stats['unmatched_numbers'][num] += 1
@@ -349,7 +370,7 @@ def record_provenance(db, content_version):
     comp = m.get('component_licenses') or {}
     comp['hebrew_interlinear'] = 'WLC text PD; OSHB lemma data CC-BY-4.0'
     m['component_licenses'] = comp
-    attribution = 'Hebrew words: Open Scriptures Hebrew Bible Project (CC BY 4.0), ' + MORPHHB_URL
+    attribution = 'Hebrew words: original work of the Open Scriptures Hebrew Bible Project available at ' + MORPHHB_URL + ' (CC BY 4.0; cantillation removed, aligned to KJV Strong\'s numbers)'
     if attribution not in m.get('attribution', ''):
         m['attribution'] = ((m['attribution'] + ' ') if m.get('attribution') else '') + attribution
     db.execute('UPDATE module_info SET copyright = ?, metadata = ? WHERE info_id = 1',
@@ -367,12 +388,13 @@ def main(argv=None):
     a = ap.parse_args(argv)
 
     db = sqlite3.connect(a.db)
-    try:
-        with db:
-            stats = fill(db, a.morphhb.rstrip('/') + '/wlc')
-            record_provenance(db, a.content_version)
-    finally:
-        pass
+    with db:
+        stats = fill(db, a.morphhb.rstrip('/') + '/wlc')
+        if stats['rows'] and 100.0 * stats['matched'] / stats['rows'] < 95.0:
+            db.rollback()
+            sys.exit('coverage below 95%%: %d of %d rows; nothing written' % (stats['matched'], stats['rows']))
+        record_provenance(db, a.content_version)
+    db.close()
     pct = 100.0 * stats['matched'] / stats['rows'] if stats['rows'] else 0.0
     unmatched = dict(stats['unmatched'])
     print('OT rows with an H number: %d; Hebrew word written: %d (%.2f%%)' % (stats['rows'], stats['matched'], pct))
