@@ -42,6 +42,7 @@ const DROP_TOOL = path.join(SWORD, 'bible', 'drop-verses.py');
 const OVERRIDES = path.join(SWORD, 'data', 'module-overrides.json');
 const DOOR43 = path.join(ROOT, 'tools', 'import', 'door43', 'door43.py');
 const LINKER = path.join(__dirname, 'link-references.js');
+const FIXER = path.join(__dirname, 'fix-text.js');
 const WIKISOURCE = path.join(ROOT, 'tools', 'import', 'wikisource', 'wikisource.py');
 let CONFIG = path.join(__dirname, 'wave1.json');
 
@@ -166,6 +167,15 @@ function realign(work, name, db, opt, log) {
   run('python3', [REALIGN_TOOL, db, '--reference', ref, '--report', path.join(reports, `${name}.realign.json`)], log);
 }
 
+/** mod.text_fixes (documented repairs of source defects): fix-text.js, which also refreshes content_sha256. */
+function applyTextFixes(work, mod, db, log) {
+  if (!mod.text_fixes || !mod.text_fixes.length) return;
+  const file = path.join(work, 'tmp', `text-fixes-${mod.module_id}.json`);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(mod.text_fixes));
+  run(process.execPath, [FIXER, db, file, '--report', path.join(work, 'reports', `${mod.module_id}.textfixes.json`)], log);
+}
+
 const DOOR43_BUILT = new Set();
 
 function buildDoor43(work, mod, log) {
@@ -186,11 +196,13 @@ function buildDoor43(work, mod, log) {
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.copyFileSync(path.join(d43, 'out', src.lang, built), out);
   applyOverrides(work, mod, out, null, log);
-  if (mod.type === 'quiz') return { out, source_sha256: src.sha256 }; // questions carry their own verse_link rows
+  if (mod.type === 'quiz') { applyTextFixes(work, mod, out, log); return { out, source_sha256: src.sha256 }; } // questions carry their own verse_link rows
   const reports = path.join(work, 'reports');
   fs.mkdirSync(reports, { recursive: true });
   const args = [LINKER, out, '--locale', s.reference_locale, '--report', path.join(reports, `${mod.module_id}.links.json`)];
+  if (s.reference_locale_file) args.push('--locale-file', path.join(ROOT, s.reference_locale_file));
   run(process.execPath, args, log);
+  applyTextFixes(work, mod, out, log);
   return { out, source_sha256: src.sha256 };
 }
 

@@ -22,8 +22,9 @@ _PH_RE = re.compile("(\\d+)")
 
 def unescape_tsv(s):
     """Turn the literal two-character escape \\n of TSV cells into newlines;
-    drop the literal \\r some sources (ru tN) leave before it."""
-    return s.replace("\\r", "").replace("\\n", "\n")
+    drop the literal \\r some sources (ru tN) leave before it, and turn a literal \\t (hi tQ leaves
+    one at the end of 13 questions) into a space."""
+    return s.replace("\\r", "").replace("\\t", " ").replace("\\n", "\n")
 
 
 def _esc(s):

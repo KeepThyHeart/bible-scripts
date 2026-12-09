@@ -125,6 +125,7 @@ function scriptShares(text) {
     latin: count(/\p{Script=Latin}/u) / n,
     cyrillic: count(/\p{Script=Cyrillic}/u) / n,
     han: count(/\p{Script=Han}/u) / n,
+    devanagari: count(/\p{Script=Devanagari}/u) / n,
   };
 }
 
@@ -143,6 +144,7 @@ const SCRIPT_RULE = {
   pt: { script: 'latin', min: 0.98, marks: /[ãõçáéíóúâêô]/i },
   ru: { script: 'cyrillic', min: 0.97, marks: /[ё]|[а-я]/i },
   'zh-Hans': { script: 'han', min: 0.95, marks: /[们这说个为]/ },
+  hi: { script: 'devanagari', min: 0.95, marks: /[\u0900-\u097F]/ },
 };
 
 // ------------------------------------------------------------ second copies
@@ -426,7 +428,7 @@ function sanityVerdict(rep, mod, hits, nonNfc, badJson, all, n, unit) {
   const share = rule ? sh[rule.script] : 1;
   const lines = [
     `- ${n} ${unit} scanned; not NFC: ${nonNfc}; unparseable formatting JSON: ${badJson}`,
-    `- script shares of letters: Latin ${(sh.latin * 100).toFixed(2)}%, Cyrillic ${(sh.cyrillic * 100).toFixed(2)}%, Han ${(sh.han * 100).toFixed(2)}% (${mod.language} expects ${rule.script} ≥ ${rule.min * 100}%); Greek/Hebrew quotations ${(sh.greekHebrew * 100).toFixed(2)}% of all letters, not counted`,
+    `- script shares of letters: Latin ${(sh.latin * 100).toFixed(2)}%, Cyrillic ${(sh.cyrillic * 100).toFixed(2)}%, Han ${(sh.han * 100).toFixed(2)}%, Devanagari ${(sh.devanagari * 100).toFixed(2)}% (${mod.language} expects ${rule.script} ≥ ${rule.min * 100}%); Greek/Hebrew quotations ${(sh.greekHebrew * 100).toFixed(2)}% of all letters, not counted`,
     `- language-specific letters present (${rule.marks}): ${rule.marks.test(all)}`,
   ];
   for (const [name, ids] of Object.entries(hits)) lines.push(`- ${name}: ${ids.length} (${clip(ids.slice(0, 20).map((i) => (i > 1e6 ? ref(i) : i)).join(', '), 300)})`);

@@ -203,6 +203,7 @@ async function main() {
   const pos = [];
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--locale') opt.locale = argv[++i];
+    else if (argv[i] === '--locale-file') opt.localeFile = argv[++i];
     else if (argv[i] === '--report') opt.report = argv[++i];
     else if (argv[i] === '--dry-run') opt.dryRun = true;
     else if (argv[i] === '--numbering') opt.numbering = argv[++i];
@@ -210,12 +211,14 @@ async function main() {
     else pos.push(argv[i]);
   }
   if (pos.length !== 1 || !opt.locale) {
-    console.error('Usage: link-references.js MODULE.db --locale <tag> [--numbering kjv|synodal --table synodal-kjv.json] [--report FILE] [--dry-run]');
+    console.error('Usage: link-references.js MODULE.db --locale <tag> [--locale-file locale.json] [--numbering kjv|synodal --table synodal-kjv.json] [--report FILE] [--dry-run]');
     process.exit(2);
   }
   const dbPath = pos[0];
   const core = appCore();
-  await core.loadReferenceLocales([opt.locale]);
+  // A language the app does not ship yet (Hindi, task 0261): register its locale file first.
+  if (opt.localeFile) core.registerReferenceLocale(JSON.parse(fs.readFileSync(opt.localeFile, 'utf8')));
+  else await core.loadReferenceLocales([opt.locale]);
   const engine = core.referenceEngineFor(opt.locale);
   const counts = core.VERSE_COUNTS;
   let resolver = kjvResolver(counts);

@@ -1,0 +1,228 @@
+{
+  "$comment": [
+    "Language wave 2, Hindi (task 0261): the Hindi module set, in the format of wave1.json (same build.js / verify-module.js / build-catalogs.js / verify-catalog.js, pass --config scripts/languages/wave2-hi.json).",
+    "Licence evidence for every entry is in the task's licence dossier (docs/hindi-licences.md in this repo); licence and attribution columns of the SWORD Bibles live in tools/import/sword/data/module-overrides.json.",
+    "Hindi is not yet a shipped reference locale in the app, so Door43 modules link references with scripts/data/reference-locale-hi.json (source.reference_locale_file)."
+  ],
+  "references": {
+    "kjv": {
+      "$comment": "The published English KJV (read, never written): Strong's reference for realign-by-strongs.py and the Strong's checks. sha256 is of the decompressed .db (the catalog checksum).",
+      "url": "https://modules.bible.keepthyheart.com/modules/en/bible/bible_kjv.db.gz",
+      "sha256": "f426aa449621e26a25310ec45d227b24953125aa316d5bdc6d396ccb23a70424"
+    },
+    "strongsgreek": {
+      "url": "https://modules.bible.keepthyheart.com/modules/en/dictionary/dictionary_strongsgreek.db.gz"
+    },
+    "strongshebrew": {
+      "url": "https://modules.bible.keepthyheart.com/modules/en/dictionary/dictionary_strongshebrew.db.gz"
+    },
+    "catalog-en": {
+      "url": "https://modules.bible.keepthyheart.com/modules/en/catalog.json",
+      "file": "catalog-en.json",
+      "$comment": "for abbreviation/uuid uniqueness across catalogs"
+    }
+  },
+  "app_tables": {
+    "synodal": "packages/core/src/Data/Versification/synodal-kjv.json"
+  },
+  "index_existing": [
+    {
+      "url": "modules/en/catalog.json",
+      "name": "Official English Repository",
+      "abbreviation": "OFFICIAL-EN"
+    }
+  ],
+  "languages": {
+    "hi": {
+      "john_3_16_reference": "यूहन्ना 3:16",
+      "catalog": {
+        "name": "Official Hindi Repository",
+        "abbreviation": "OFFICIAL-HI",
+        "description": "हिंदी के लिए आधिकारिक मॉड्यूल: मुक्त लाइसेंस वाली बाइबल और अध्ययन सामग्री। Official module repository for Hindi."
+      },
+      "starter_pack": {
+        "pack_id": "starter-hi",
+        "languages": [
+          "hi"
+        ],
+        "name": "हिंदी आरंभिक पैकेज",
+        "description": "इंडियन रिवाइज्ड वर्जन (IRV) हिंदी बाइबल और बाइबल अनुवाद के मुख्य शब्द (translationWords)। Hindi starter pack: the Indian Revised Version and translationWords.",
+        "version": "1.0.0",
+        "module_ids": [
+          "bible_irv_hi",
+          "dictionary_tw_hi"
+        ]
+      }
+    }
+  },
+  "modules": [
+    {
+      "module_id": "bible_irv_hi",
+      "language": "hi",
+      "type": "bible",
+      "module_uuid": "05b7a1e6-b940-4a9b-a286-ec76c0801493",
+      "source": {
+        "kind": "sword",
+        "module": "hin2017eb",
+        "url": "https://ebible.org/sword/zip/hin2017eb.zip",
+        "sha256": "89234df44217ef1d3d0735766d4b57a41c5f107ae73cfa319ac4682e34be194d",
+        "repo_name": "eBible.org",
+        "repo_url": "https://ebible.org/sword/"
+      },
+      "description": "इंडियन रिवाइज्ड वर्जन (IRV) हिंदी, 66 पुस्तकें, पारंपरिक हिंदी बाइबल के शब्दों के निकट एक संशोधित अनुवाद। CC BY-SA 4.0; © Bridge Connectivity Solutions Pvt. Ltd. — Indian Revised Version, Hindi (2017-2019), a revision close to the traditional Hindi wording, 66 books; CC BY-SA 4.0.",
+      "catalog": {
+        "recommended": true,
+        "tags": [
+          "bible"
+        ]
+      },
+      "checks": {
+        "searches": [
+          "परमेश्वर",
+          "\"अनन्त जीवन\"",
+          "चरवाहा"
+        ],
+        "second_copy": {
+          "kind": "usfm",
+          "label": "eBible's USFM edition of the same text (hin2017_usfm.zip)",
+          "url": "https://ebible.org/Scriptures/hin2017_usfm.zip",
+          "sha256": "94793c35e1b42e3f7a02c03ab7863234a9cf3e19b6610f61d1fa9104266a25e3"
+        }
+      }
+    },
+    {
+      "module_id": "bible_ohcv",
+      "language": "hi",
+      "type": "bible",
+      "module_uuid": "bb18647a-7dd9-42ce-bb34-8b8bd9ed057e",
+      "source": {
+        "kind": "sword",
+        "module": "hincv2019eb",
+        "url": "https://ebible.org/sword/zip/hincv2019eb.zip",
+        "sha256": "b1c58416f60d759cd66e27217124c5b9135c1f94620b7f4c4de935f64b222cc7",
+        "repo_name": "eBible.org",
+        "repo_url": "https://ebible.org/sword/"
+      },
+      "description": "हिंदी समकालीन संस्करण-स्वतंत्र उपलब्धि (Open Hindi Contemporary Version), आधुनिक भाषा का अर्थ-आधारित अनुवाद। CC BY-SA 4.0; मूल कार्य © Biblica, Inc., www.biblica.com और open.bible पर निःशुल्क उपलब्ध। — Open Hindi Contemporary Version, a modern meaning-based translation; CC BY-SA 4.0, original © Biblica, Inc.",
+      "catalog": {
+        "recommended": false,
+        "tags": [
+          "bible"
+        ]
+      },
+      "checks": {
+        "searches": [
+          "परमेश्वर",
+          "\"अनंत जीवन\"",
+          "चरवाहा"
+        ],
+        "second_copy": {
+          "kind": "usfm",
+          "label": "eBible's USFM edition of the same text (hincv_usfm.zip)",
+          "url": "https://ebible.org/Scriptures/hincv_usfm.zip",
+          "sha256": "4b82d2d964ac331c2fd82b5257f5913aef80215006a5ebecf8eaf8fa5bbb857f"
+        }
+      }
+    },
+    {
+      "module_id": "dictionary_tw_hi",
+      "language": "hi",
+      "type": "dictionary",
+      "module_uuid": "f98769ce-b383-85fa-8513-5825322f16af",
+      "source": {
+        "kind": "door43",
+        "id": "tw-hi",
+        "reference_locale": "hi",
+        "reference_locale_file": "scripts/data/reference-locale-hi.json"
+      },
+      "description": "बाइबल अनुवाद के मुख्य शब्द (translationWords): बाइबल के प्रमुख शब्द, नाम और अवधारणाएँ। CC BY-SA 4.0. — translationWords in Hindi: key biblical terms, names and concepts.",
+      "catalog": {
+        "recommended": true,
+        "tags": [
+          "dictionary"
+        ]
+      },
+      "checks": {},
+      "text_fixes": [
+        {
+          "table": "dictionary_entry",
+          "column": "definition",
+          "key": "entry_id",
+          "id": 185,
+          "old": "â€š",
+          "new": "",
+          "why": "Upstream hi_tw v8, entry पुत्र: a stray mojibake sequence (U+201A single low quote, UTF-8 bytes read as Windows-1252) after the question mark; removed."
+        }
+      ]
+    },
+    {
+      "module_id": "commentary_tn_hi",
+      "language": "hi",
+      "type": "commentary",
+      "module_uuid": "51566226-eb88-8642-854f-40238df6bcb5",
+      "source": {
+        "kind": "door43",
+        "id": "tn-hi",
+        "reference_locale": "hi",
+        "reference_locale_file": "scripts/data/reference-locale-hi.json"
+      },
+      "description": "हिंदी अनुवाद टिप्पणीयाँ (translationNotes): पद-दर-पद टिप्पणियाँ (34 पुस्तकें)। CC BY-SA 4.0. — translationNotes in Hindi: verse-by-verse notes on the meaning of the text, 34 books.",
+      "catalog": {
+        "recommended": false,
+        "tags": [
+          "commentary"
+        ]
+      },
+      "checks": {},
+      "columns": {
+        "full_name": "हिंदी अनुवाद टिप्पणीयाँ (translationNotes)"
+      }
+    },
+    {
+      "module_id": "quiz_tq_hi",
+      "language": "hi",
+      "type": "quiz",
+      "module_uuid": "c2d0540e-7836-83ae-b417-685b4e107989",
+      "source": {
+        "kind": "door43",
+        "id": "tq-hi",
+        "reference_locale": "hi",
+        "reference_locale_file": "scripts/data/reference-locale-hi.json"
+      },
+      "description": "अनुवाद के प्रश्न (translationQuestions): हर अध्याय पर समझ के प्रश्न और उत्तर। CC BY-SA 4.0. — translationQuestions in Hindi: comprehension questions and answers on the text.",
+      "catalog": {
+        "recommended": false,
+        "tags": [
+          "quiz"
+        ]
+      },
+      "checks": {},
+      "columns": {
+        "full_name": "अनुवाद के प्रश्न (translationQuestions)"
+      }
+    },
+    {
+      "module_id": "book_obs_hi",
+      "language": "hi",
+      "type": "book",
+      "module_uuid": "1d3a17a9-b427-86bc-971d-e976ca277541",
+      "source": {
+        "kind": "door43",
+        "id": "obs-hi",
+        "reference_locale": "hi",
+        "reference_locale_file": "scripts/data/reference-locale-hi.json"
+      },
+      "description": "खुली बाइबल कहानियाँ (Open Bible Stories): सृष्टि से प्रकाशितवाक्य तक 50 बाइबल कहानियाँ, बाइबल संदर्भों सहित। CC BY-SA 4.0. — Open Bible Stories in Hindi: 50 Bible stories from Creation to Revelation.",
+      "catalog": {
+        "recommended": false,
+        "tags": [
+          "book"
+        ]
+      },
+      "checks": {},
+      "columns": {
+        "full_name": "खुली बाइबल कहानियाँ (Open Bible Stories)"
+      }
+    }
+  ]
+}
