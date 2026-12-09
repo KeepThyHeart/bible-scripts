@@ -64,6 +64,8 @@ class MarkdownTests(unittest.TestCase):
     def test_unescape_tsv(self):
         self.assertEqual(unescape_tsv("a\\nb\\n\\nc"), "a\nb\n\nc")
         self.assertEqual(render(unescape_tsv("a\\n\\nb")), "<p>a</p>\n<p>b</p>")
+        # hi tQ v8 leaves a literal backslash-t at the end of 13 questions
+        self.assertEqual(unescape_tsv("क्या किया?\\t").strip(), "क्या किया?")
 
 
 if __name__ == "__main__":

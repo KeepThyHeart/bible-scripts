@@ -32,7 +32,7 @@ const crypto = require('crypto');
 const app = require('./lib/app');
 
 const CONTRACT_LANGUAGES = {
-  es: ['es'], pt: ['pt', 'pt-BR', 'pt-PT'], ru: ['ru'], 'zh-Hans': ['zh-Hans', 'zh-CN', 'zh-SG'],
+  es: ['es'], hi: ['hi'], pt: ['pt', 'pt-BR', 'pt-PT'], ru: ['ru'], 'zh-Hans': ['zh-Hans', 'zh-CN', 'zh-SG'],
 };
 
 function parseArgs(argv) {

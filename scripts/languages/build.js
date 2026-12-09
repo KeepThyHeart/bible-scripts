@@ -43,6 +43,7 @@ const OVERRIDES = path.join(SWORD, 'data', 'module-overrides.json');
 const DOOR43 = path.join(ROOT, 'tools', 'import', 'door43', 'door43.py');
 const LINKER = path.join(__dirname, 'link-references.js');
 const FIXER = path.join(__dirname, 'fix-text.js');
+const IRV_NOTES = path.join(ROOT, 'tools', 'import', 'hindi', 'irv-notes.py');
 const WIKISOURCE = path.join(ROOT, 'tools', 'import', 'wikisource', 'wikisource.py');
 let CONFIG = path.join(__dirname, 'wave1.json');
 
@@ -228,6 +229,27 @@ function buildWikisource(work, mod, log) {
   return { out, source_sha256: rep.revisions_sha256 };
 }
 
+/**
+ * The Hindi IRV's own book introductions and footnotes (tools/import/hindi/irv-notes.py), from the USFM zip the
+ * Bible module's second copy also uses; checked against the built IRV module, then linked like Door43 notes.
+ */
+function buildIrvNotes(work, mod, log) {
+  const s = mod.source;
+  const { file: zip, sha256 } = download(work, path.basename(s.url, '.zip'), s.url, s.sha256, log);
+  const out = path.join(work, 'modules', mod.language, `${mod.module_id}.db`);
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  const reports = path.join(work, 'reports');
+  fs.mkdirSync(reports, { recursive: true });
+  const bible = path.join(work, 'modules', mod.language, `${s.bible_module}.db`);
+  if (!fs.existsSync(bible)) throw new Error(`${mod.module_id}: build ${s.bible_module} first`);
+  run('python3', [IRV_NOTES, zip, out, '--uuid', mod.module_uuid, '--bible', bible, '--report', path.join(reports, `${mod.module_id}.build.json`)], log);
+  applyOverrides(work, mod, out, null, log);
+  const args = [LINKER, out, '--locale', s.reference_locale, '--report', path.join(reports, `${mod.module_id}.links.json`)];
+  if (s.reference_locale_file) args.push('--locale-file', path.join(ROOT, s.reference_locale_file));
+  run(process.execPath, args, log);
+  return { out, source_sha256: sha256 };
+}
+
 /** Second copies used by the spot checks (verify-module-report.js --second). */
 function buildSecondCopy(work, mod, log) {
   const sc = mod.checks && mod.checks.second_copy;
@@ -266,7 +288,7 @@ function main() {
     fs.writeFileSync(log, `build ${mod.module_id} ${new Date().toISOString()} BIBLE_REPO=${BIBLE_REPO}\n`);
     process.stdout.write(`${mod.module_id} ... `);
     try {
-      const builders = { sword: buildSword, door43: buildDoor43, wikisource: buildWikisource };
+      const builders = { sword: buildSword, door43: buildDoor43, wikisource: buildWikisource, irv_notes: buildIrvNotes };
       const r = builders[mod.source.kind](args.work, mod, log);
       const second = buildSecondCopy(args.work, mod, log);
       manifest.push({ module_id: mod.module_id, language: mod.language, db: r.out, source_sha256: r.source_sha256, second_copy: second });

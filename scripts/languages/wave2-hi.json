@@ -121,6 +121,26 @@
           "label": "eBible's USFM edition of the same text (hincv_usfm.zip)",
           "url": "https://ebible.org/Scriptures/hincv_usfm.zip",
           "sha256": "4b82d2d964ac331c2fd82b5257f5913aef80215006a5ebecf8eaf8fa5bbb857f"
+        },
+        "expected_missing": {
+          "verse bridge in the source (USFM \\v a-b): the joined text is stored on the first verse of the bridge; list generated from eBible's hincv_usfm.zip": [
+            2037005,
+            3025007,
+            3026035,
+            4036008,
+            6003015,
+            6008031,
+            10006004,
+            14012003,
+            14034013,
+            19092003,
+            24004012,
+            24027020,
+            26039016,
+            44013039,
+            45008006,
+            47001022
+          ]
         }
       }
     },
@@ -222,6 +242,31 @@
       "checks": {},
       "columns": {
         "full_name": "खुली बाइबल कहानियाँ (Open Bible Stories)"
+      }
+    },
+    {
+      "module_id": "commentary_irv_notes_hi",
+      "language": "hi",
+      "type": "commentary",
+      "module_uuid": "2b9d994c-cd62-4646-92e5-20efda56ca50",
+      "source": {
+        "kind": "irv_notes",
+        "url": "https://ebible.org/Scriptures/hin2017_usfm.zip",
+        "sha256": "94793c35e1b42e3f7a02c03ab7863234a9cf3e19b6610f61d1fa9104266a25e3",
+        "bible_module": "bible_irv_hi",
+        "reference_locale": "hi",
+        "reference_locale_file": "scripts/data/reference-locale-hi.json"
+      },
+      "description": "IRV हिंदी: 66 पुस्तकों के परिचय और 2,900 से अधिक पदों की टिप्पणियाँ। CC BY-SA 4.0; © Bridge Connectivity Solutions Pvt. Ltd. — Indian Revised Version Hindi: introductions to all 66 books and footnotes on about 2,900 verses; CC BY-SA 4.0.",
+      "catalog": {
+        "recommended": false,
+        "tags": [
+          "commentary"
+        ]
+      },
+      "checks": {},
+      "columns": {
+        "full_name": "इंडियन रिवाइज्ड वर्जन (IRV) हिंदी: पुस्तक परिचय और टिप्पणियाँ (IRV Introductions and Notes)"
       }
     }
   ]
