@@ -8,7 +8,7 @@ TARGET = sword2dictionary
 SOURCE = sword2dictionary.cpp
 COMMON_LIB = ../common/libswordcommon.a
 
-.PHONY: all clean test inspect install-deps
+.PHONY: all clean test test-cjk inspect install-deps
 
 all: $(TARGET)
 
@@ -23,6 +23,9 @@ clean:
 
 test: $(TARGET)
 	./convert-webster.sh
+
+test-cjk:
+	$(CXX) -std=c++17 -o test_cjk_strip test_cjk_strip.cpp && ./test_cjk_strip && rm -f test_cjk_strip
 
 inspect:
 	@if [ ! -f dictionary_webster.db ]; then \

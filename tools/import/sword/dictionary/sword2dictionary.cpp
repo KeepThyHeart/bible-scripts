@@ -42,6 +42,7 @@
 #include "schema_bridge.h"
 #include "compression.h"
 #include "content_digest.h"
+#include "cjk_strip.h"
 
 namespace fs = std::filesystem;
 using namespace sword;
@@ -412,17 +413,18 @@ bool insertModuleInfo(const SwordCommon::ModuleIdentity& identity,
  *    the renderer emits the heading twice ("<b>Aaron</b> Aaron <!P>"), so every
  *    definition began "Aaron Aaron The eldest son...". The duplicate is dropped
  *    only when it is followed by the paragraph marker, i.e. it is the title.
- * 2. Strong's Greek: the source carries <orth type="writing">lovgos</orth>, the
- *    lemma re-typed in a legacy Greek font. The renderer flattens every <orth>
- *    to <b>, so it appears as a third bold token after number and lemma
- *    ("3056 λόγος lovgos logos {log'-os}"). Drop that token.
+ * 2. Strong's Greek: the header "<b>N</b> <b>lemma</b><br /> <b>betacode</b>
+ *    <b>translit</b> <i>{pron}</i>" is kept on one line in the layout released
+ *    apps parse ("3056 λόγος lovgos logos {log'-os}"): the <br /> after the
+ *    lemma becomes a space and the legacy-font betacode token stays. The
+ *    line and paragraph breaks after the header are untouched.
  */
 static std::string repairRenderedEntryStart(const std::string& text) {
     if (text.compare(0, 3, "<b>") != 0) return text;
 
-    static const std::regex greekWriting(
-        "^(<b>[0-9]+[a-z]?</b> <b>[^<]*</b><br /> )<b>[^<]*</b>\\s+(<b>[^<]*</b> <i>\\{|@@@@)");
-    std::string out = std::regex_replace(text, greekWriting, "$1$2",
+    static const std::regex greekHeader(
+        "^(<b>[0-9]+[a-z]?</b> <b>[^<]*</b>)<br /> (<b>[^<]*</b>\\s+<b>[^<]*</b> <i>\\{)");
+    std::string out = std::regex_replace(text, greekHeader, "$1 $2",
                                          std::regex_constants::format_first_only);
     if (out.size() != text.size()) return out;
 
@@ -468,7 +470,9 @@ bool convertEntries(SWModule* module) {
         // Skip empty entries
         if (!SwordCommon::trim(text).empty() && !entryKey.empty()) {
             // Strip markup but keep line breaks: they separate the senses.
-            const std::string definition = SwordCommon::stripMarkupKeepBreaks(text);
+            std::string definition = SwordCommon::stripMarkupKeepBreaks(text);
+            // Strong's Greek source carries stray Chinese glosses; drop them.
+            if (std::string(module->getName()) == "StrongsGreek") definition = CjkStrip::strip(definition);
 
             if (!definition.empty()) {
                 if (!insertEntry(entryKey, entryKey, definition)) {
