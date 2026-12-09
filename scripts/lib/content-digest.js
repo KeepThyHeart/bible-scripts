@@ -16,13 +16,14 @@
  *
  * digest = SHA-256 over, for each ContentShape in CONTENT_MAP[type] (declared
  * order), for each row ordered by its rowid column ascending:
- *   u64le(rowid) || for each column in (prose ∪ indexed), declared order:
+ *   u64le(rowid) || for each column in (prose, then indexed columns not already in prose), declared order:
  *     0x00 if NULL, else 0x01 || u64le(byteLength) || utf8(DECODED value)
  *   then 0x1E as a table separator.
  *
- * `indexed` is a superset of `prose` for every type in the design's table
- * (§2.5), so "prose ∪ indexed, declared order" is exactly `indexed`'s own
- * order — that's what this file iterates.
+ * The column order is the app's (contentDigest.ts: "prose order, then
+ * indexed-not-already-included order"). Before task 0261 round 2 this file
+ * iterated `indexed` alone, which differs for dictionary (word first),
+ * book and devotional (title first); modules built that way carry the old digest.
  */
 
 const crypto = require('crypto');
@@ -85,7 +86,9 @@ async function computeContentSha256(db, moduleType, options = {}) {
   const hash = crypto.createHash('sha256');
 
   for (const shape of shapes) {
-    const columns = shape.indexed; // prose ∪ indexed, declared order — see file doc comment
+    // prose ∪ indexed: the prose columns first, then the indexed ones not already included (the app's
+    // contentDigest.ts, "prose order, then indexed-not-already-included order"); see file doc comment
+    const columns = [...shape.prose, ...shape.indexed.filter((c) => !shape.prose.includes(c))];
     // CAST(... AS BLOB): every column comes back as a Buffer of its EXACT
     // stored bytes, whatever its storage class — matching
     // content_digest.cpp's decodeColumn(), which never UTF-8-validates
