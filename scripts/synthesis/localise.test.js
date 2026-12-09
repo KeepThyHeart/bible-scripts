@@ -32,7 +32,7 @@ test('book aliases', () => {
 
 test('references are rendered with local names, Russian psalms with Synodal numbers', () => {
   assert.strictEqual(l.localiseRef('1 Cor. 5:17', 'es'), '1 Corintios 5:17');
-  assert.strictEqual(l.localiseRef('Ps. 23:1', 'ru'), 'Псалтирь 22:1');
+  assert.strictEqual(l.localiseRef('Ps. 23:1', 'ru'), 'Пс. 22:1');
   assert.strictEqual(l.localiseRef('Psalm 23:1', 'es'), 'Salmos 23:1');
   assert.strictEqual(l.localiseRef('vv. 5, 7', 'hi'), 'पद 5, 7');
   assert.strictEqual(l.localiseRef('6:11', 'es'), '6:11');

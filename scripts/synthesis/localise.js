@@ -56,6 +56,8 @@ function localiseAttribution(orig, lang) {
   }
   const loc = locale(lang);
   let s = orig;
+  // Hindi puts the postposition last: "(A, via B)" -> "(A, B के द्वारा)".
+  if (lang === 'hi') s = s.replace(/,?\s*\bvia\s+([^;,)\]]+)/g, ', $1 \u0915\u0947 \u0926\u094d\u0935\u093e\u0930\u093e');
   const keys = Object.keys(loc.connectors).sort((a, b) => b.length - a.length);
   const re = new RegExp(`(?<![A-Za-z])(${keys.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![A-Za-z])`, 'g');
   s = s.replace(re, (k) => loc.connectors[k]);

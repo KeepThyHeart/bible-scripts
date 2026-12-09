@@ -1,0 +1,11 @@
+# Opus checks of the prompt-v2 pilot re-run (20 entries per language, one prompt per check)
+
+All five verdicts: **minor issues**. Entries with a real meaning error: hi 3 (12152 "transcendent" -> "most holy", 12231, 18194), es 1 (12178), pt-BR 0, zh-Hans 0, ru 2 (12187, 30356). First-review fixes held: every `###` heading is an exact quote of the default Bible verse (validator-enforced: 0 failures in 880 entries, 0 retries), no pronoun/gender changes in quotations, Latin-letter transliterations kept, Targum/LXX translated.
+
+Open points for the full run (not yet in the glossaries):
+- Headings that take words from the neighbouring phrase when the verse order forces overlap (zh 12187/18202/12178/12222, es 12231, pt 12231). Accept or trim to the shortest span.
+- Bullets that cite a heading's words differ from the heading in a few entries (hi 27590, pt 27590, ru 27590/18229, zh 30356).
+- KJV English left in prose in es ("el KJV" vs "la KJV"): use the "Spanish word + gloss" pattern, one form "la KJV".
+- hi: Christ/Jesus honorific plural vs the glossary's singular; "व्यवस्था" for provision/order (reserved for the Law); लिये vs लिए in prose; Latin "Protevangelium".
+- ru: prepositions before book names (fixed in the build: abbreviated names, Пс. 22:1); «ёлочки» added to quotes.
+- Build fixes done after the checks: ru book abbreviations; hi "(A, via B)" -> "(A, B के द्वारा)"; hi Chrysostom spelling.

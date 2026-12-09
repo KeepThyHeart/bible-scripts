@@ -4,8 +4,8 @@
 /**
  * Driver for the machine translation of the Commentary Synthesis (task 0260).
  *
- *   node scripts/synthesis/synth.js init    --lang hi --source commentary_synthesis.db --ledger L.db [--pilot]
- *   node scripts/synthesis/synth.js batch   --ledger L.db --dir D [--chars 24000] [--max-entries 12] [--limit N]
+ *   node scripts/synthesis/synth.js init    --lang hi --source commentary_synthesis.db --ledger L.db --bible B.db [--pilot | --ranges 1001001-1999999,...]
+ *   node scripts/synthesis/synth.js batch   --ledger L.db --dir D [--chars 24000] [--max-entries 12] [--limit N] [--job prompt.md] [--prefix b]
  *   node scripts/synthesis/synth.js ingest  --ledger L.db --dir D --lang hi [--model M] [--prompt-version v1]
  *   node scripts/synthesis/synth.js status  --ledger L.db
  *   node scripts/synthesis/synth.js sample  --ledger L.db --lang hi --n 20 --out review.md
@@ -63,7 +63,8 @@ function verseTexts(bibleFile) {
 
 function cmdInit(a) {
   const verse = a.bible ? verseTexts(a.bible) : null;
-  const entries = readSource(a.source).filter((r) => !a.pilot || PILOT_RANGES.some(([lo, hi]) => r.s >= lo && r.s <= hi));
+  const ranges = a.ranges ? a.ranges.split(',').map((x) => x.split('-').map(Number)) : (a.pilot ? PILOT_RANGES : null);
+  const entries = readSource(a.source).filter((r) => !ranges || ranges.some(([lo, hi]) => r.s >= lo && r.s <= hi));
   const db = ledger.open(a.ledger);
   const ins = db.prepare('INSERT OR IGNORE INTO entry(entry_id, verse_id_start, verse_id_end, verse_text, source_encoded, token_map) VALUES (?,?,?,?,?,?)');
   db.exec('BEGIN');
@@ -83,16 +84,21 @@ function cmdBatch(a) {
   const maxEntries = +a['max-entries'] || 12;
   const maxAttempts = +a['max-attempts'] || 3;
   fs.mkdirSync(a.dir, { recursive: true });
-  const rows = db.prepare("SELECT entry_id, source_encoded, verse_text FROM entry WHERE status='pending' AND attempts < ? ORDER BY entry_id").all(maxAttempts);
+  const rows = db.prepare("SELECT entry_id, source_encoded, verse_text, attempts, error FROM entry WHERE status='pending' AND attempts < ? ORDER BY entry_id").all(maxAttempts);
   const prefix = a.prefix || 'b';
+  const jobPrompt = a.job ? fs.readFileSync(a.job, 'utf8') : null;
   let n = fs.readdirSync(a.dir).filter((f) => f.startsWith(prefix) && f.endsWith('.in.txt')).length;
   const mark = db.prepare("UPDATE entry SET status='batched', batch=? WHERE entry_id=?");
   let cur = []; let size = 0; let made = 0;
   const flush = () => {
     if (!cur.length) return;
     const name = `${prefix}${String(++n).padStart(4, '0')}`;
-    fs.writeFileSync(path.join(a.dir, `${name}.in.txt`), cur.map((r) => (r.verse_text
-      ? `@@@ ENTRY ${r.entry_id} @@@\n@@@ VERSE (default Bible; quote headings from this text only) @@@\n${r.verse_text}\n@@@ TEXT @@@\n${r.source_encoded}\n`
+    const outFile = path.resolve(a.dir, `${name}.out.txt`);
+    const head = jobPrompt
+      ? `${jobPrompt}\n\n=== YOUR JOB ===\nTranslate every entry below, following the instructions above. Write the complete result with ONE Write tool call to ${outFile} (same @@@ ENTRY <n> @@@ markers and order; nothing else). Do not read any other file and do not explore. Then reply exactly: done ${name} ${cur.length}\nA line \`@@@ FIX @@@ ...\` inside an entry names the validator error of an earlier attempt: avoid it.\n\n=== ENTRIES ===\n`
+      : '';
+    fs.writeFileSync(path.join(a.dir, `${name}.in.txt`), head + cur.map((r) => (r.verse_text
+      ? `@@@ ENTRY ${r.entry_id} @@@\n@@@ VERSE (default Bible; quote headings from this text only) @@@\n${r.verse_text}\n${r.attempts && r.error ? `@@@ FIX @@@ ${r.error}\n` : ''}@@@ TEXT @@@\n${r.source_encoded}\n`
       : `@@@ ENTRY ${r.entry_id} @@@\n${r.source_encoded}\n`)).join(''));
     for (const r of cur) mark.run(name, r.entry_id);
     made++; cur = []; size = 0;
@@ -163,11 +169,12 @@ function cmdSample(a) {
   const n = Math.min(+a.n || 20, rows.length);
   const pick = [];
   for (let i = 0; i < n; i++) pick.push(rows[Math.floor((i * rows.length) / n)]);
-  const md = pick.map((r) => {
+  const loc = a.lang ? require('./localise').localiser(require('./module-meta').LANGS[a.lang].code) : undefined;
+  const md = (a.header ? `${fs.readFileSync(a.header, 'utf8')}\n\n` : '') + (a.glossary ? `## Approved glossary and style notes\n\n${fs.readFileSync(a.glossary, 'utf8')}\n\n## Sample\n\n` : '') + pick.map((r) => {
     const map = JSON.parse(r.token_map);
     const src = coding.decodeEntry(r.source_encoded, map);
-    const tr = coding.decodeEntry(r.output_encoded, map);
-    return `# ENTRY ${r.entry_id} (verse ${r.verse_id_start})\n\n## ENGLISH\n\n${src}\n\n## TRANSLATION (tokens restored to English text)\n\n${tr}\n\n## ENGLISH KJV PHRASES (same order as the ### headings)\n\n${map.kjv.map((k, i) => `${i + 1}. ${k}`).join('\n')}\n\n---\n`;
+    const tr = coding.decodeEntry(r.output_encoded, map, undefined, loc);
+    return `# ENTRY ${r.entry_id} (verse ${r.verse_id_start})\n\n## ENGLISH\n\n${src}\n\n## TRANSLATION (tokens restored to English text)\n\n${tr}\n\n## DEFAULT BIBLE VERSE\n\n${r.verse_text || ''}\n\n## ENGLISH KJV PHRASES (same order as the ### headings)\n\n${map.kjv.map((k, i) => `${i + 1}. ${k}`).join('\n')}\n\n---\n`;
   }).join('\n');
   fs.writeFileSync(a.out, md);
   console.log(`${n} entries written to ${a.out}`);
