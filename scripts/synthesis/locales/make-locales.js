@@ -21,7 +21,7 @@ const VV = {
   hi: ['पद {n}', 'पद {n}'], es: ['v. {n}', 'vv. {n}'], pt: ['v. {n}', 'vv. {n}'], zh: ['第{n}节', '第{n}节'], ru: ['ст. {n}', 'ст. {n}'],
 };
 const NAMES = { // commentators and Church Fathers; commentary abbreviations (Gill, MHC, CBSC ...) stay as they are
-  hi: { Calvin: 'कैल्विन', Luther: 'लूथर', Augustine: 'ऑगस्टीन', Chrysostom: 'क्रिसोस्टम', Jerome: 'जेरोम', Josephus: 'योसेफ़स', Origen: 'ओरिजेन', Ambrose: 'एम्ब्रोस', Bede: 'बीड', Theophylact: 'थियोफ़िलैक्ट', Targum: 'तर्गुम' },
+  hi: {}, // personal names stay Latin in attributions (Opus Genesis check: do not mix localised and Latin names)
   es: { Calvin: 'Calvino', Luther: 'Lutero', Augustine: 'Agustín', Chrysostom: 'Crisóstomo', Jerome: 'Jerónimo', Josephus: 'Josefo', Origen: 'Orígenes', Ambrose: 'Ambrosio', Bede: 'Beda', Theophylact: 'Teofilacto', Targum: 'Targum' },
   pt: { Calvin: 'Calvino', Luther: 'Lutero', Augustine: 'Agostinho', Chrysostom: 'Crisóstomo', Jerome: 'Jerônimo', Josephus: 'Josefo', Origen: 'Orígenes', Ambrose: 'Ambrósio', Bede: 'Beda', Theophylact: 'Teofilacto', Targum: 'Targum' },
   zh: { Calvin: '加尔文', Luther: '路德', Augustine: '奥古斯丁', Chrysostom: '屈梭多模', Jerome: '耶柔米', Josephus: '约瑟夫', Origen: '俄利根', Ambrose: '安波罗修', Bede: '比德', Theophylact: '提阿非拉特', Targum: '他尔根' },

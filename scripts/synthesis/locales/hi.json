@@ -84,17 +84,5 @@
   "referencing": "संदर्भ देते हुए",
   "and": "और"
  },
- "names": {
-  "Calvin": "कैल्विन",
-  "Luther": "लूथर",
-  "Augustine": "ऑगस्टीन",
-  "Chrysostom": "क्रिसोस्टम",
-  "Jerome": "जेरोम",
-  "Josephus": "योसेफ़स",
-  "Origen": "ओरिजेन",
-  "Ambrose": "एम्ब्रोस",
-  "Bede": "बीड",
-  "Theophylact": "थियोफ़िलैक्ट",
-  "Targum": "तर्गुम"
- }
+ "names": {}
 }

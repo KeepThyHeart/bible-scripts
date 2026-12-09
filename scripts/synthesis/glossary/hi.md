@@ -171,3 +171,13 @@ Glossary lines (paste into §3, `| English | Hindi | note |`):
 - Spelling: लिए (not लिये), प्रगट (IRV) or प्रकट (pick one), दुःख.
 
 Build: localise "see also" → यह भी देखें, "cf." → तुलना करें and "via" → के द्वारा inside attribution tokens. Decide whether to map reference book names to Hindi.
+
+## Round 3 notes (Opus v2 check, folded in)
+- Christ/Jesus/God take the SINGULAR (मसीह ... है, यीशु ... देगा) as in the IRV; only commentators and Church Fathers in prose take the honorific plural (कैल्विन कहते हैं, लूथर तर्क देते हैं).
+- When the verse order makes two headings overlap, take the SHORTEST contiguous stretch of the verse that fits this heading's KJV phrase, and do not include the words of the next phrase's heading.
+- व्यवस्था means only the Law. "Provision" = प्रबन्ध; "order" = क्रम; "dispensation" = युग.
+- Prose spelling: लिए (not लिये), शाप, वाटिका, सर्प. Keep IRV spellings only inside heading quotes and quoted verse text.
+- Latin-letter terms stay Latin (Protevangelium, Elohim, bara, logos); abbreviations of commentaries (JFB, MHC, CBSC, EXB, TFG) stay Latin.
+- धर्मवैज्ञानिक (not ईश्वरशास्त्रीय); मन परिवर्तन (conversion); सुसमाचार-लेखक (evangelist); क्रिसोस्टम (Chrysostom).
+- Translate "transcendent" as सर्वातीत, "contingent" as पराश्रित; "principle" (inner life-principle) as तत्त्व.
+- In prose, never quote a word of the heading differently: if the heading says सुखदाई जल, bullets say सुखदाई जल.

@@ -165,7 +165,7 @@ function cmdStatus(a) {
 
 function cmdSample(a) {
   const db = ledger.open(a.ledger);
-  const rows = db.prepare("SELECT * FROM entry WHERE status='done' ORDER BY entry_id").all();
+  const rows = db.prepare("SELECT * FROM entry WHERE status='done' AND verse_id_start >= ? AND verse_id_start <= ? ORDER BY entry_id").all(+a.min || 0, +a.max || 99999999);
   const n = Math.min(+a.n || 20, rows.length);
   const pick = [];
   for (let i = 0; i < n; i++) pick.push(rows[Math.floor((i * rows.length) / n)]);

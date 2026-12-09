@@ -9,3 +9,6 @@ Open points for the full run (not yet in the glossaries):
 - hi: Christ/Jesus honorific plural vs the glossary's singular; "व्यवस्था" for provision/order (reserved for the Law); लिये vs लिए in prose; Latin "Protevangelium".
 - ru: prepositions before book names (fixed in the build: abbreviated names, Пс. 22:1); «ёлочки» added to quotes.
 - Build fixes done after the checks: ru book abbreviations; hi "(A, via B)" -> "(A, B के द्वारा)"; hi Chrysostom spelling.
+
+## Hindi Genesis 4-10 check (round 3, 20 entries): minor issues, 0 meaning errors
+Fixed by re-running 9 flagged entries with the Opus notes as validator-style hints (12232, 12241, 12250, 12297, 12306, 12381, 12390, 12400, 12409): प्रभु परमेश्वर -> यहोवा परमेश्वर, व्यवस्था for non-Law uses, Latin Elohim, one spelling per name. Build decision: all personal names in attribution tokens stay Latin in Hindi (names table empty), commentary abbreviations unchanged.
