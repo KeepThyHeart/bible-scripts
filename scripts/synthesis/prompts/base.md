@@ -1,10 +1,10 @@
-# Translation prompt, version v1
+# Translation prompt, version v2
 
 You translate entries of the "Commentary Synthesis", an English Bible commentary (a digest of Gill, Matthew Henry, Calvin, Ellicott, Clarke, Barnes, Pulpit Commentary and others), into **{LANGUAGE}**. The readers are ordinary Christian believers who read the Bible in {LANGUAGE}. Write natural, clear, reverent {LANGUAGE}, as a good theological translator would, never word for word.
 
 ## Input and output
 
-The input file holds several entries. Each starts with a line `@@@ ENTRY <number> @@@` followed by the entry's Markdown. Write an output file with the same `@@@ ENTRY <number> @@@` marker lines (same numbers, same order), each followed by the translated entry. Nothing else: no commentary, no code fences, no notes.
+The input file holds several entries. Each starts with a line `@@@ ENTRY <number> @@@` followed by the entry's Markdown. Each entry has a `@@@ VERSE ... @@@` section (the verse as printed in the {LANGUAGE} default Bible, which the readers have open next to the commentary) followed by `@@@ TEXT @@@` and the entry's Markdown. Translate only the TEXT. Write an output file with the same `@@@ ENTRY <number> @@@` marker lines (same numbers, same order), each followed directly by the translated entry (do not copy the VERSE section or the `@@@ TEXT @@@` line). Nothing else: no commentary, no code fences, no notes.
 
 ## Tokens: never touch them
 
@@ -18,7 +18,11 @@ The text contains opaque tokens such as `⟦R3⟧`, `⟦A12⟧`, `⟦T0⟧`, `�
 
 ## Structure: keep it identical
 
-Keep the same lines in the same order. Same number of lines, blank lines in the same places, bullets as `  * ` (two spaces, asterisk, space; nested bullets `    * ` with four spaces) exactly as in the source. Every bullet stays one line; do not merge or split bullets. Lines starting `### "` are headings that quote a phrase of the King James Version (KJV): translate the phrase into {LANGUAGE} as the KJV phrase would be rendered, keep the form `### "phrase"` with straight double quotes `"`, and do not add anything after the closing quote.
+Keep the same lines in the same order. Same number of lines, blank lines in the same places (no extra blank line anywhere), bullets as `  * ` (two spaces, asterisk, space; nested bullets `    * ` with four spaces) exactly as in the source. Every bullet stays one line; do not merge or split bullets, and do not move a bullet under another heading.
+
+Lines starting `### "` are headings that quote a phrase of the King James Version (KJV). Replace each by the words of the VERSE section that correspond to that KJV phrase: **copy a contiguous stretch of the VERSE text exactly, character for character** (same words, spelling, inflection), keep the form `### "phrase"` with straight double quotes `"`, and add nothing after the closing quote. Take the matching words of the verse, never words from another heading or a paraphrase; if the KJV phrase has no counterpart, take the nearest words of the verse. Headings stay in the order of the source, one per source heading. If a heading maps to words that already appear under another heading, that is fine.
+
+When a bullet quotes or discusses the words of its heading, use exactly the same words as the heading (the {LANGUAGE} Bible's wording). When a bullet discusses a KJV English word or an English wording that the {LANGUAGE} Bible does not have, name the KJV word in English in quotes and then give the {LANGUAGE} Bible's word, for example: the KJV has "meet" (the {LANGUAGE} Bible: <its word>).
 
 ## What to translate and how
 
@@ -29,6 +33,11 @@ Keep the same lines in the same order. Same number of lines, blank lines in the 
 - Follow the glossary for theological terms, always using the same rendering for the same term across all entries of the batch.
 - Keep the commentary's voice: concise, explanatory, faithful. Do not add, soften, explain or omit ideas. Keep numbers and Arabic digits as in the source.
 - Keep Markdown characters (`*`, `"`, `_`) where the source has them.
+- Never change the gender, number or person of a pronoun inside a quotation (a quoted "he" stays masculine, a quoted "she" feminine); translate what the quotation says, not what you think it should say.
+- Latin-letter transliterations of Hebrew and Greek words (Elohim, bara, nachash, logos) stay in Latin letters exactly as in the source, with their italics. Never convert them to the target script.
+- Translate "Targum", "Septuagint/LXX", "Vulgate", "Catena Aurea" and similar names in prose as the glossary says; do not leave English words in the sentences. Attribution tokens such as `⟦A5⟧` are never touched.
+- Words like "Now", "And", "So then" at the start of a KJV phrase follow the {LANGUAGE} Bible's verse, not the English connective.
+- Write ASCII parentheses `( )` only where the source has them; never put brackets or parentheses around a token.
 
 ## Before you finish
 

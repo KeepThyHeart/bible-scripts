@@ -18,6 +18,7 @@ function open(path) {
     CREATE TABLE IF NOT EXISTS entry (
       entry_id INTEGER PRIMARY KEY,
       verse_id_start INTEGER, verse_id_end INTEGER,
+      verse_text TEXT,                  -- default Bible's text of the verse (headings must quote it)
       source_encoded TEXT NOT NULL,
       token_map TEXT NOT NULL,          -- JSON {tokens:{...}, kjv:[...]}
       status TEXT NOT NULL DEFAULT 'pending',

@@ -49,14 +49,27 @@ function readSource(file) {
   return rows.map((r) => ({ id: r.entry_id, s: r.s, e: r.e, t: codec.decodeSync(info.compression, typeof r.content === 'string' ? r.content : Buffer.from(r.content), dict) }));
 }
 
+/** The default Bible's text of the entry's verses, without trailing cross-reference parentheses. */
+function verseTexts(bibleFile) {
+  const db = new DatabaseSync(bibleFile, { readOnly: true });
+  const rows = db.prepare('SELECT verse_id, text FROM bible_verse').all();
+  const m = new Map(rows.map((r) => [r.verse_id, r.text]));
+  return (s, e) => {
+    const out = [];
+    for (let v = s; v <= e; v++) if (m.has(v)) out.push(m.get(v));
+    return out.join(' ').replace(/(\s*[(（][^()（）]*\d[^()（）]*[)）])+\s*$/u, '').replace(/\s+/g, ' ').trim();
+  };
+}
+
 function cmdInit(a) {
+  const verse = a.bible ? verseTexts(a.bible) : null;
   const entries = readSource(a.source).filter((r) => !a.pilot || PILOT_RANGES.some(([lo, hi]) => r.s >= lo && r.s <= hi));
   const db = ledger.open(a.ledger);
-  const ins = db.prepare('INSERT OR IGNORE INTO entry(entry_id, verse_id_start, verse_id_end, source_encoded, token_map) VALUES (?,?,?,?,?)');
+  const ins = db.prepare('INSERT OR IGNORE INTO entry(entry_id, verse_id_start, verse_id_end, verse_text, source_encoded, token_map) VALUES (?,?,?,?,?,?)');
   db.exec('BEGIN');
   for (const r of entries) {
     const { encoded, map } = coding.encodeEntry(r.t);
-    ins.run(r.id, r.s, r.e, encoded, JSON.stringify(map));
+    ins.run(r.id, r.s, r.e, verse ? verse(r.s, r.e) : null, encoded, JSON.stringify(map));
   }
   db.exec('COMMIT');
   ledger.setMeta(db, 'lang', a.lang);
@@ -70,7 +83,7 @@ function cmdBatch(a) {
   const maxEntries = +a['max-entries'] || 12;
   const maxAttempts = +a['max-attempts'] || 3;
   fs.mkdirSync(a.dir, { recursive: true });
-  const rows = db.prepare("SELECT entry_id, source_encoded FROM entry WHERE status='pending' AND attempts < ? ORDER BY entry_id").all(maxAttempts);
+  const rows = db.prepare("SELECT entry_id, source_encoded, verse_text FROM entry WHERE status='pending' AND attempts < ? ORDER BY entry_id").all(maxAttempts);
   const prefix = a.prefix || 'b';
   let n = fs.readdirSync(a.dir).filter((f) => f.startsWith(prefix) && f.endsWith('.in.txt')).length;
   const mark = db.prepare("UPDATE entry SET status='batched', batch=? WHERE entry_id=?");
@@ -78,7 +91,9 @@ function cmdBatch(a) {
   const flush = () => {
     if (!cur.length) return;
     const name = `${prefix}${String(++n).padStart(4, '0')}`;
-    fs.writeFileSync(path.join(a.dir, `${name}.in.txt`), cur.map((r) => `@@@ ENTRY ${r.entry_id} @@@\n${r.source_encoded}\n`).join(''));
+    fs.writeFileSync(path.join(a.dir, `${name}.in.txt`), cur.map((r) => (r.verse_text
+      ? `@@@ ENTRY ${r.entry_id} @@@\n@@@ VERSE (default Bible; quote headings from this text only) @@@\n${r.verse_text}\n@@@ TEXT @@@\n${r.source_encoded}\n`
+      : `@@@ ENTRY ${r.entry_id} @@@\n${r.source_encoded}\n`)).join(''));
     for (const r of cur) mark.run(name, r.entry_id);
     made++; cur = []; size = 0;
   };
@@ -98,7 +113,10 @@ function parseOut(text) {
   const marks = [...text.matchAll(re)];
   marks.forEach((m, i) => {
     const end = i + 1 < marks.length ? marks[i + 1].index : text.length;
-    out.set(+m[1], text.slice(m.index + m[0].length, end).replace(/\n+$/, ''));
+    let body = text.slice(m.index + m[0].length, end).replace(/\n+$/, '');
+    const t = body.indexOf('@@@ TEXT @@@\n');
+    if (body.startsWith('@@@ VERSE') && t >= 0) body = body.slice(t + 13);
+    out.set(+m[1], body);
   });
   return out;
 }
@@ -109,7 +127,7 @@ function cmdIngest(a) {
   const model = a.model || ledger.getMeta(db, 'model') || 'unknown';
   const pv = a['prompt-version'] || ledger.getMeta(db, 'prompt_version') || 'unknown';
   const batches = db.prepare("SELECT DISTINCT batch FROM entry WHERE status='batched'").all().map((r) => r.batch);
-  const get = db.prepare('SELECT entry_id, source_encoded FROM entry WHERE batch=? AND status=?');
+  const get = db.prepare('SELECT entry_id, source_encoded, verse_text FROM entry WHERE batch=? AND status=?');
   const ok = db.prepare("UPDATE entry SET status='done', output_encoded=?, error=NULL, model=?, prompt_version=?, finished_at=? WHERE entry_id=?");
   const bad = db.prepare("UPDATE entry SET status='pending', attempts=attempts+1, error=?, batch=NULL WHERE entry_id=?");
   let done = 0; let failed = 0; let waiting = 0;
@@ -121,7 +139,7 @@ function cmdIngest(a) {
     const outs = parseOut(fs.readFileSync(f, 'utf8'));
     for (const r of get.all(b, 'batched')) {
       const o = outs.get(r.entry_id);
-      const problems = o === undefined ? ['entry missing from output'] : coding.validateTranslation(r.source_encoded, o, lang);
+      const problems = o === undefined ? ['entry missing from output'] : coding.validateTranslation(r.source_encoded, o, lang, { verseText: r.verse_text || undefined });
       if (problems.length) { bad.run(problems.join(' | ').slice(0, 500), r.entry_id); failed++; failures.push(`${r.entry_id}: ${problems.join(' | ')}`); } else {
         ok.run(o, model, pv, new Date().toISOString(), r.entry_id); done++;
       }

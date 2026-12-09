@@ -154,9 +154,12 @@ function tokenise(line, tokens, counts) {
 /**
  * Put the originals back. `titles` optionally overrides T0/T1/T2 with the
  * target language's fixed headings (underlines are resized to match).
+ * `localise(id, original)` optionally renders R/A tokens in the target
+ * language (see localise.js); without it the English originals come back.
  */
-function decodeEntry(encoded, map, titles) {
+function decodeEntry(encoded, map, titles, localise) {
   const tokens = { ...map.tokens };
+  if (localise) for (const id of Object.keys(tokens)) if (id[0] === 'R' || id[0] === 'A') tokens[id] = localise(id, tokens[id]);
   if (titles) for (const k of ['T0', 'T1', 'T2']) if (titles[k] && tokens[k]) tokens[k] = titles[k];
   const lines = encoded.split('\n');
   const res = lines.map((line, i) => {
@@ -232,8 +235,14 @@ function languageProblem(line, lang) {
   return null;
 }
 
+/** Lower-case, drop punctuation, quotes and spaces: the comparison form for heading-in-verse checks. */
+function normaliseQuote(t) {
+  return t.toLowerCase().normalize('NFC').replace(/[\s\p{P}\p{S}\u200b-\u200d]+/gu, '');
+}
+
 /**
  * Validate one translated entry against its source encoding.
+ * opts.verseText: the default Bible's text of the verse; every `### "..."` heading must be a quote from it.
  * @returns {string[]} problems; empty when the entry passes
  */
 function validateTranslation(srcEncoded, outEncoded, lang, opts = {}) {
@@ -268,6 +277,18 @@ function validateTranslation(srcEncoded, outEncoded, lang, opts = {}) {
   }
   if (problems.length) return problems;
 
+  // Headings must quote the default Bible's verse text exactly (task 0260 round 2).
+  if (opts.verseText) {
+    const verse = normaliseQuote(opts.verseText);
+    for (let i = 0; i < ol.length; i++) {
+      const h = /^### "(.*)"$/.exec(ol[i]);
+      if (!h) continue;
+      const q = normaliseQuote(h[1]);
+      if (q && !verse.includes(q)) { problems.push(`heading ${JSON.stringify(h[1])} is not in the verse text`); if (problems.length > 4) break; }
+    }
+  }
+  if (problems.length) return problems;
+
   // Translatable content.
   let bad = 0;
   let body = 0;
@@ -289,5 +310,5 @@ function validateTranslation(srcEncoded, outEncoded, lang, opts = {}) {
 }
 
 module.exports = {
-  encodeEntry, decodeEntry, validateTranslation, languageProblem, isStrictAttribution, TOKEN_RE, TITLES,
+  encodeEntry, decodeEntry, validateTranslation, normaliseQuote, languageProblem, isStrictAttribution, TOKEN_RE, TITLES,
 };
