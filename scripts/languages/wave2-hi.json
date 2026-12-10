@@ -331,7 +331,7 @@
         "id": "bible-hi-irv",
         "file": "bible_IRV-HI-ALN.db"
       },
-      "description": "इंडियन रिवाइज्ड वर्जन (IRV) हिंदी, स्ट्रॉन्ग नंबर सहित (Door43 संस्करण v12, शब्द-संरेखण)। यह eBible IRV 2019 से भिन्न संस्करण है। CC BY-SA 4.0. — Indian Revised Version, Hindi, Door43 edition v12 with Strong's numbers (word-aligned). A different edition from IRV-HI (eBible 2019). CC BY-SA 4.0.",
+      "description": "इंडियन रिवाइज्ड वर्जन (IRV) हिंदी का 2021 संस्करण (Door43 v12), स्ट्रॉन्ग नंबर सहित। यह मुख्य IRV (IRV-HI, 2019) से भिन्न संस्करण है, इसलिए बहुत से पदों के शब्द अलग हैं; स्ट्रॉन्ग नंबर लगभग दो-तिहाई शब्दों पर हैं। CC BY-SA 4.0. — The 2021 edition of the Indian Revised Version (Door43 v12) with Strong's numbers. It is a different edition from the main IRV (IRV-HI, 2019), so its wording differs in many verses, and Strong's numbers cover about two thirds of the words. CC BY-SA 4.0.",
       "catalog": {
         "recommended": false,
         "tags": [
@@ -346,7 +346,7 @@
         ]
       },
       "columns": {
-        "full_name": "इंडियन रिवाइज्ड वर्जन (IRV) हिंदी, स्ट्रॉन्ग नंबर सहित (IRV Hindi with Strong's)",
+        "full_name": "IRV 2021 (स्ट्रॉन्ग नंबर सहित) — IRV 2021 (with Strong's)",
         "author": "Door43 World Missions Community",
         "publisher": "Bridge Connectivity Solutions (BCS)",
         "copyright": "Created by the Door43 World Missions Community, published by BCS (Bridge Connectivity Solutions); Door43-Catalog/hi_irv v12; CC BY-SA 4.0."

@@ -20,7 +20,7 @@ Entry fields:
     columns     module_info columns to set: abbreviation, full_name, author,
                 publisher, year_published, description, copyright,
                 license_spdx, license_url, source_url, module_uuid,
-                language_code, right_to_left
+                language_code, right_to_left, content_version
     metadata    keys merged into the module_info.metadata JSON object
                 (e.g. attribution, notices, modifications)
     forbid_text strings that must not appear in any module_info text field or
@@ -43,7 +43,7 @@ DEFAULT_OVERRIDES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..
 
 COLUMNS = ('abbreviation', 'full_name', 'author', 'publisher', 'year_published', 'description',
            'copyright', 'license_spdx', 'license_url', 'source_url',
-           'module_uuid', 'language_code', 'right_to_left')
+           'module_uuid', 'language_code', 'right_to_left', 'content_version')
 TEXT_FIELDS = ('abbreviation', 'full_name', 'author', 'publisher', 'description', 'copyright',
                'license_spdx', 'license_url', 'source_url', 'metadata')
 

@@ -17,7 +17,7 @@ Default Bible: **IRV Hindi** (`bible_irv_hi`). The Indian Revised Version keeps 
 | `commentary_irv_notes_hi` | IRV-NOTES-HI | the IRV's own book introductions and footnotes (new) | eBible `hin2017_usfm.zip` | CC BY-SA 4.0, © Bridge Connectivity Solutions | hin2017-2023-04-11 | 66 introductions, 2,938 verse entries (2,956 notes) |
 | `book_obs_tn_hi` | OBSTN-HI | Open Bible Stories translation notes (round 3, new) | Door43 `Door43-Catalog/hi_obs-tn` v11.2 | CC BY-SA 4.0 | v11.2 | 50 stories, 632 frame sections |
 | `book_obs_tq_hi` | OBSTQ-HI | Open Bible Stories translation questions (round 3, new) | Door43 `Door43-Catalog/hi_obs-tq` v8.2 | CC BY-SA 4.0 | v8.2 | 50 stories, 501 frame sections |
-| `bible_irv_hi_aln` | IRV-HI-ALN | IRV Hindi with Strong's numbers (round 3, new; a different edition from IRV-HI, optional) | Door43 `Door43-Catalog/hi_irv` v12 (aligned USFM) | CC BY-SA 4.0 (see provenance note) | door43-v12 | 31,102 verses, 342,002 Strong's rows |
+| `bible_irv_hi_aln` | IRV-HI-ALN | "IRV 2021 (with Strong's)" / "IRV 2021 (स्ट्रॉन्ग नंबर सहित)": the 2021 edition, wording differs from IRV-HI in many verses, Strong's on about two thirds of words; optional, kept in the catalog, not in the starter pack (round 4) | Door43 `Door43-Catalog/hi_irv` v12 (aligned USFM) | CC BY-SA 4.0 (see provenance note) | door43-v12 | 31,102 verses, 342,002 Strong's rows |
 
 Starter pack `starter-hi`: `bible_irv_hi` + `dictionary_tw_hi` (about 3.4 MB). Round 3 added three catalog modules (10 in all); none joins the starter pack. Catalog `OFFICIAL-HI` (`modules/hi/catalog.json`), unsigned, listed in an unsigned `index.json` with the English catalog.
 
@@ -152,3 +152,7 @@ node scripts/languages/verify-catalog.js --work $W/build --config scripts/langua
 ```
 
 Converter changes made for Hindi: `link-references.js --locale-file` (a locale the app does not ship yet), `build.js` kinds `irv_notes` and `text_fixes`, `fix-text.js`, the Devanagari rule in `verify-module.js`, the `hi` entry in `verify-catalog.js`, `unescape_tsv` in the Door43 importer, `tools/import/hindi/` (book names, IRV notes).
+
+## Round 4: wave 1 credit fix
+
+The importer credit fault (every Door43 module without a LICENSE.md copyright line said "based on unfoldingWord translationWords"; no `copyright`; OBS text kept the unfoldingWord(R) sign) was corrected in the wave 1 modules too (es, pt, ru, zh-Hans). Wave 1 is not on the public host (the published catalogs are English only), so the rebuilt modules exist only in `output/BibleModules/<lang>/`. Same uuid, `content_version` raised one patch level (`columns.content_version` in `wave1.json`, now allowed by `apply-module-overrides.py`); the KJV pin in `wave1.json` was updated to the current published file. es tw, tn, tq already had a correct LICENSE copyright line and are unchanged.

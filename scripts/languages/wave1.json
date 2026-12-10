@@ -9,7 +9,7 @@
     "kjv": {
       "$comment": "The published English KJV (read, never written): Strong's reference for realign-by-strongs.py and the Strong's checks. sha256 is of the decompressed .db (the catalog checksum).",
       "url": "https://modules.bible.keepthyheart.com/modules/en/bible/bible_kjv.db.gz",
-      "sha256": "e39bbaf2dbf40dce1883bbdf494db998ab4cfb00d936e955e899a5f77f058c26"
+      "sha256": "f426aa449621e26a25310ec45d227b24953125aa316d5bdc6d396ccb23a70424"
     },
     "strongsgreek": {
       "url": "https://modules.bible.keepthyheart.com/modules/en/dictionary/dictionary_strongsgreek.db.gz"
@@ -345,7 +345,10 @@
           "dictionary"
         ]
       },
-      "checks": {}
+      "checks": {},
+      "columns": {
+        "content_version": "v6.4.1"
+      }
     },
     {
       "module_id": "bible_cuv_s",
@@ -453,7 +456,10 @@
           "dictionary"
         ]
       },
-      "checks": {}
+      "checks": {},
+      "columns": {
+        "content_version": "v14.2.1"
+      }
     },
     {
       "module_id": "bible_nva",
@@ -523,7 +529,8 @@
       },
       "checks": {},
       "columns": {
-        "full_name": "Notas de Tradução (translationNotes)"
+        "full_name": "Notas de Tradução (translationNotes)",
+        "content_version": "v7.1.1"
       }
     },
     {
@@ -545,7 +552,8 @@
       },
       "checks": {},
       "columns": {
-        "full_name": "Perguntas de Tradução (translationQuestions)"
+        "full_name": "Perguntas de Tradução (translationQuestions)",
+        "content_version": "v9.2.1"
       }
     },
     {
@@ -567,7 +575,8 @@
       },
       "checks": {},
       "columns": {
-        "full_name": "Histórias Bíblicas Livres (Open Bible Stories)"
+        "full_name": "Histórias Bíblicas Livres (Open Bible Stories)",
+        "content_version": "v3.2.4"
       }
     },
     {
@@ -587,7 +596,10 @@
           "book"
         ]
       },
-      "checks": {}
+      "checks": {},
+      "columns": {
+        "content_version": "v2.0.1"
+      }
     },
     {
       "module_id": "commentary_tn_ru",
@@ -609,7 +621,8 @@
       },
       "checks": {},
       "columns": {
-        "full_name": "Примечания для переводчиков (translationNotes)"
+        "full_name": "Примечания для переводчиков (translationNotes)",
+        "content_version": "v60.1.1"
       }
     },
     {
@@ -632,7 +645,8 @@
       },
       "checks": {},
       "columns": {
-        "full_name": "Вопросы по тексту (translationQuestions)"
+        "full_name": "Вопросы по тексту (translationQuestions)",
+        "content_version": "v1.0.2"
       }
     },
     {
@@ -653,7 +667,10 @@
           "book"
         ]
       },
-      "checks": {}
+      "checks": {},
+      "columns": {
+        "content_version": "v9.0.1"
+      }
     },
     {
       "module_id": "book_obs_zh",
@@ -674,7 +691,8 @@
       },
       "checks": {},
       "columns": {
-        "full_name": "开放圣经故事（Open Bible Stories）"
+        "full_name": "开放圣经故事（Open Bible Stories）",
+        "content_version": "v8.3.1"
       }
     },
     {
