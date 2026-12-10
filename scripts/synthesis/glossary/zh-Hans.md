@@ -136,7 +136,7 @@ Use the established Chinese church/academic form; no English after it (attributi
 9. Do not quote modern Chinese versions (新译本, 和合本修订版); 和合本 wording only.
 10. Simplified characters only; no traditional forms (神的國, 聖靈).
 
-## Opus pilot-review fixes (v2; to apply with the re-run, see review/zh-Hans_pilot_findings.md)
+## Opus pilot-review fixes (v2; applied in the v2 re-run, see review/zh-Hans_pilot_findings.md)
 - Headings: use the exact contiguous 和合本 wording of that phrase only (a substring of the CUV verse). Never borrow words that belong to a neighbouring heading. If the KJV phrase is a connective with no CUV words ("So then", "For"), use the CUV connective of that verse (而且, 因为) or translate it; never copy another heading.
 - When a bullet discusses an English KJV word ("meet", "sorrow", "heads", "itself"), write it as 钦定本作"meet"（和合本作"配偶"）. Never state that the CUV word itself has the meaning being explained.
 - When a bullet repeats the heading phrase, use the same 和合本 wording as the heading (Ps 23:6 goodness and mercy = 恩惠慈爱 throughout that entry).
@@ -153,3 +153,11 @@ Use the established Chinese church/academic form; no English after it (attributi
 - with all thy heart / soul / mind | 尽心 / 尽性 / 尽意 | Matt 22:37
 - "Alas for thee!" (pity) | 哀哉！ | not 你有祸了 (= woe, judgement)
 - Commentary abbreviations used in prose (EXB, CBSC, TFG, PNT, DTN) stay as written; named people and works are translated.
+
+## Round 4 notes (carried over from the Hindi check)
+- God and Christ are always 他 (never 祂, 您, 它); a reference to Christ as "the one who…" is 那一位, not 那位…的人.
+- When the CUV word order makes two headings overlap, take the SHORTEST contiguous stretch of the CUV verse that fits this heading's KJV phrase, and never the next phrase's words: "Let there be lights" = 要有光体 (not 神说：「天上要有光体); "the generations" = 来历 (not 创造天地的来历). Two headings never carry the same words; a phrase CUV lacks (e.g. Rom 8:1 "who walk not after the flesh") is translated, not copied from the previous heading.
+- 律法 means only the Law of Moses (and CUV's own uses in quotes). Provision = 供应 / 预备; order = 次序 / 秩序; dispensation = 时代 / 安排; ordinance = 条例; law of nature = 自然法则; moral law = 道德律.
+- Prose quotes a heading word exactly as the heading quotes it (heading 充充满满地有恩典有真理 → bullets say 充充满满地有恩典有真理, not 充满恩典和真理).
+- Latin terms stay Latin: Protevangelium, Elohim, bara, logos (a Chinese gloss may follow in parentheses); commentary abbreviations (JFB, MHC, CBSC, EXB, TFG) stay as written and are not expanded to a person's name (MHC ≠ 马太·亨利).
+- One form per name: the fixed forms in section 5 and the v2 list (金口约翰, 狄奥菲拉克特), never 提阿非拉 or an English name in prose.

@@ -123,7 +123,7 @@ Use the established Russian form; church fathers get no honorifics unless the so
 - Avoid English word order and stacked genitives; split long English nominal chains into verbs.
 - Do not soften theology into neutral wording (грех is not "ошибка"; благодать is not "милосердие").
 
-## Opus pilot-review fixes (v2; to apply with the re-run, see review/ru_pilot_findings.md)
+## Opus pilot-review fixes (v2; applied in the v2 re-run, see review/ru_pilot_findings.md)
 - Heading rule: take the Synodal words that cover exactly this KJV phrase and no words from neighbouring headings. Quote the Synodal text verbatim (spelling, word order, чрез).
 - If a bullet discusses a KJV word that the Synodal lacks or renders differently, keep the Synodal heading and write in the bullet: «в KJV — "I will make"; в Синодальном переводе — "сотворим"». Never claim a grammatical fact (number, tense) about the Russian word when the source states it about the English, Hebrew or Greek word.
 - Every quoted phrase in the bullets must match its own heading word for word.
@@ -143,3 +143,11 @@ Use the established Russian form; church fathers get no honorifics unless the so
 - Transliterations: a word with an established Russian form (Элохим, Логос, Мессия, Машиах, Мемра, Таргум) goes into Cyrillic. Every other transliteration (*bara*, miqveh, kenegdo, *logos endiathetos*) stays exactly as in the source.
 - A book name in prose is declined: "Книги Бытия", "в Книге Бытия".
 - When a reference stands where a noun would, add the preposition Russian needs: "благословение из ⟦R2⟧", not "благословение ⟦R2⟧".
+
+## Round 4 notes (carried over from the Hindi check)
+- God and Christ take the singular and capitalised pronouns in prose too (Он, Его, Ему, Свой where it refers to Him): "должна быть приписана Ему", not "ему". In quotes Christ is addressed with Synodal "Ты", never "Вы".
+- When the verse order makes two headings overlap, take the SHORTEST contiguous stretch of the Synodal verse that fits this heading's KJV phrase, and never the next phrase's words: "And on the seventh day" = "к седьмому дню" only. A KJV connective the Synodal lacks ("For", "As it is written") is translated ("Ибо", "как написано"), never filled with the next heading's words.
+- "Закон" means only the Law of Moses. Provision = попечение / устроение; order = порядок / чин; dispensation = домостроительство / эпоха (period); ordinance = установление; law of nature = закон природы, moral law = нравственный закон (lowercase).
+- Prose quotes a heading word exactly as the heading quotes it (case may change only where Russian grammar forces it).
+- Commentary abbreviations (JFB, MHC, CBSC, EXB, TFG) stay Latin and are not expanded. Protevangelium, *bara* and *logos* (lowercase technical term) stay Latin. Words in the established-Cyrillic list above (Элохим, Логос) are always Cyrillic: never "Elohim" in one entry and "Элохим" in another.
+- One spelling per person in prose (Иоанн Златоуст / Златоуст, Феофилакт), never mixed with the Latin form.

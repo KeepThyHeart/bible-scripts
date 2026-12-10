@@ -15,8 +15,21 @@ const LANGS = {
   ru: { code: 'ru', name: 'Russian', abbr: 'SYNTHESIS-RU', bible: 'RST', rtl: 0 },
 };
 
-/** Machine-translation notice, appended to description and copyright. */
+/**
+ * The translator model(s) as named in the licence text. Accepts one name or a list
+ * (ledger model strings such as "Claude Haiku (subagent)" are reduced to "Claude Haiku");
+ * "Claude Haiku", "Claude Sonnet" and "Claude Opus" are joined as "A and B" / "A, B and C".
+ */
+function modelNames(models) {
+  const list = [].concat(models || []).map((m) => String(m).replace(/\s*\(.*?\)\s*$/, '').trim()).filter((m) => m && m !== 'unknown');
+  const uniq = [...new Set(list)].sort();
+  if (!uniq.length) return 'Claude';
+  return uniq.length === 1 ? uniq[0] : `${uniq.slice(0, -1).join(', ')} and ${uniq[uniq.length - 1]}`;
+}
+
+/** Machine-translation notice, appended to description and copyright. `model`: a name or a list of names (see modelNames). */
 function notice(lang, model) {
+  model = modelNames(model);
   return `Machine translation into ${LANGS[lang].name} of Commentary Synthesis (English v2.0) by ${model}; not reviewed by a native speaker.`;
 }
 
@@ -32,4 +45,4 @@ function fullName(lang, titleT0) {
   return `${titleT0} (${LANGS[lang].name}, machine translation)`;
 }
 
-module.exports = { LANGS, notice, description, copyright, fullName };
+module.exports = { LANGS, modelNames, notice, description, copyright, fullName };

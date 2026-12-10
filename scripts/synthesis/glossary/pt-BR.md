@@ -126,7 +126,7 @@ Use the established Portuguese form where one exists; otherwise keep the source 
 - *Charity* (KJV) = *amor* in prose; *man* (generic) = *homem*/*ser humano*, never *cara*.
 - Keep *LXX*, Hebrew/Greek words and transliterations exactly; translate only their English gloss.
 
-## Opus pilot-review fixes (v2; to apply with the re-run, see review/pt-BR_pilot_findings.md)
+## Opus pilot-review fixes (v2; applied in the v2 re-run, see review/pt-BR_pilot_findings.md)
 - Keep every em dash exactly as the source spaces it (— with or without spaces), and keep each quote character exactly (straight stays straight, curly stays curly), including in quotations of Bible text.
 - Do not add or remove blank lines anywhere, including before the "Word and Phrase Notes" section.
 - Heading phrases: render ONLY the words of that KJV phrase, in Almeida Revista e Corrigida wording; do not pull in words that belong to a neighbouring heading. When a bullet quotes the heading phrase, quote it with exactly the heading's wording.
@@ -149,3 +149,11 @@ Use the established Portuguese form where one exists; otherwise keep the source 
 - | lighteth / to give light (KJV) | alumia / alumiar | ARC wording in headings |
 - | Geneva (Bible) | a Bíblia de Genebra | in prose |
 - Section 4: Targum Jonathan = Targum de Jônatas, always with "de".
+
+## Round 4 notes (carried over from the Hindi check)
+- Deus, Cristo and Jesus take singular verbs and lowercase pronouns (ele, seu), as in Almeida. The commentary never addresses anyone with vós/vocês; "vós" appears only inside Almeida quotes and headings.
+- When the verse order makes two headings overlap, take the SHORTEST contiguous stretch of the Almeida verse that fits this heading's KJV phrase, and never the next phrase's words: "He that spared not" = "poupou" (not "Aquelle que nem mesmo a seu proprio Filho poupou", which takes the next heading's words); "And on the seventh day" = "no dia setimo". A KJV connective ("Therefore", "And it was so") gets its own Almeida word or a translation, never a copy of another heading.
+- "a Lei" means only the Law of Moses. Provision = provisão; order = ordem; dispensation = dispensação; ordinance = ordenança; natural/moral law = lei natural / lei moral (lowercase).
+- Prose quotes a heading word exactly as the heading quotes it, including the default Bible's old spelling ("herva", "setimo"). Outside quotes of the verse, prose uses the 2009 spelling (erva, sétimo).
+- Latin terms stay Latin: Protevangelium (not "Protoevangelho"), Elohim, bara, logos; commentary abbreviations (JFB, MHC, CBSC, EXB, TFG) stay as written. Each person keeps one spelling in prose (Calvino, Crisóstomo), never mixed with the English form.
+- One rendering per term within an entry and across entries: aliança (never pacto/concerto), comprazimento, expressão idiomática, a Bíblia de Genebra, Targum de Jônatas.

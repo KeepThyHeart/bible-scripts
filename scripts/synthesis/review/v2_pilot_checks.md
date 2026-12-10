@@ -12,3 +12,7 @@ Open points for the full run (not yet in the glossaries):
 
 ## Hindi Genesis 4-10 check (round 3, 20 entries): minor issues, 0 meaning errors
 Fixed by re-running 9 flagged entries with the Opus notes as validator-style hints (12232, 12241, 12250, 12297, 12306, 12381, 12390, 12400, 12409): प्रभु परमेश्वर -> यहोवा परमेश्वर, व्यवस्था for non-Law uses, Latin Elohim, one spelling per name. Build decision: all personal names in attribution tokens stay Latin in Hindi (names table empty), commentary abbreviations unchanged.
+
+## Round 4 (2026-12-09)
+Haiku test, Hindi Genesis 11-20 (247 entries, prompt v2, same job-file setup as Sonnet round 3): 208 of 247 passed the validator first time (15.8% failed: 22 heading-not-in-verse, 11 line count, 8 entries dropped, 1 structure), 36 more on the first re-run, 3 on the second; all 247 passed in the end. Opus check (26 entries): verdict needs rework, 9 of 26 entries with a real meaning error (wrong referent, reversed gloss, wrong term), 15 minor, 2 clean; on 5 entries translated by both models Sonnet had no meaning error and followed the glossary better. Not added to the Hindi module (ledger kept in the work dir). Recommendation: Sonnet only.
+Glossary round-4 notes (singular for Christ/God, shortest-span headings, the Law term only for the Law, exact heading words in prose, Latin terms and abbreviations, one spelling per name) added to es, pt-BR, zh-Hans, ru; 48 affected pilot entries re-run on Sonnet (es 12, pt-BR 7, zh-Hans 21, ru 8), the four pilot modules rebuilt and validated.

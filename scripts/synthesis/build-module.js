@@ -9,7 +9,7 @@
  * the token map (English originals of every reference/attribution, KJV phrases) next to it.
  *
  *   node --no-warnings scripts/synthesis/build-module.js --lang hi --ledger hi.db \
- *        --english commentary_synthesis.db --out commentary_synthesis_hi.db [--model "Claude Sonnet"]
+ *        --english commentary_synthesis.db --out commentary_synthesis_hi.db [--model "Claude Haiku,Claude Sonnet"]  (default: the models recorded in the ledger)
  */
 
 const fs = require('fs');
@@ -66,7 +66,6 @@ async function main() {
   const lang = o.lang;
   const L = meta.LANGS[lang];
   if (!L) throw new Error(`unknown language ${lang}`);
-  const model = o.model || 'Claude Sonnet';
   const titles = glossaryTitles(lang);
   const loc = localiser(L.code);
 
@@ -74,6 +73,9 @@ async function main() {
   const db = new DatabaseSync(o.out);
   const led = ledger.open(o.ledger);
   const done = led.prepare("SELECT entry_id, token_map, output_encoded, model, prompt_version, finished_at FROM entry WHERE status='done' ORDER BY entry_id").all();
+  // The translator model(s): every model that contributed entries (--model overrides).
+  const models = o.model ? o.model.split(',') : [...new Set(done.map((r) => r.model).filter(Boolean))];
+  const model = meta.modelNames(models);
   const en = db.prepare('SELECT * FROM module_info').get();
   const doneIds = new Set(done.map((r) => r.entry_id));
 
@@ -103,7 +105,8 @@ async function main() {
   const info = JSON.parse(en.metadata);
   info.translation = {
     kind: 'machine-translation',
-    model: o.model || run.model || 'Claude Sonnet',
+    model,
+    models: [...new Set(models.map((m) => meta.modelNames(m)))].sort(),
     prompt_version: run.prompt_version || null,
     translated_through: done.reduce((m, r) => (r.finished_at > m ? r.finished_at : m), ''),
     source_module_uuid: en.module_uuid,

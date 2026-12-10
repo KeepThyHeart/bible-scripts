@@ -144,7 +144,7 @@ Use the established Spanish form for ancient, patristic, medieval and Reformatio
 - Avoid English word order and passive chains ("fue dicho por"). Prefer "se dice", "dice".
 - Keep italics `*…*` around the same words, moved with the phrase they mark.
 
-## Opus pilot-review fixes (v2; to apply with the re-run, see review/es_pilot_findings.md)
+## Opus pilot-review fixes (v2; applied in the v2 re-run, see review/es_pilot_findings.md)
 - Headings: "The input gives the verse in <default Spanish Bible>. Copy the heading phrase verbatim from that text, the shortest span that corresponds to the KJV phrase. Quote the same words inside bullets. Do not mix Reina-Valera editions."
 - "When a note discusses a word or reading that the Spanish verse does not contain (KJV 'by hope', 'for ever', 'freely', 'with our spirit', 'heads'), quote the Spanish word and add the literal sense in parentheses: '"brazos" (lit. "cabezas")', '"a nuestro espíritu" (gr. "juntamente con")'. Never let the note contradict the heading."
 - "A split question keeps balanced marks in each heading: ¿…? in both."
@@ -163,3 +163,11 @@ Use the established Spanish form for ancient, patristic, medieval and Reformatio
 - | that prophet | el profeta | Matches RV Jn 1:21, 25. Replaces "aquel profeta" (the table and the pitfall example contradict each other). |
 - Section 6: "Curly quotes in the source stay curly in the translation; do not straighten them."
 - Section 7: "Use 'la Ley' (capital L) for the Mosaic Law in prose, also in John 1:17 notes; keep RV's lowercase only inside quotes."
+
+## Round 4 notes (carried over from the Hindi check)
+- Dios, Cristo and Jesús take singular verbs and lowercase pronouns (él, su), as in RV. The commentary never addresses anyone with vosotros/ustedes; "os/vosotros" appear only inside RV quotes and headings.
+- When the verse order makes two headings overlap, take the SHORTEST contiguous stretch of the RV verse that fits this heading's KJV phrase, and never the next phrase's words: "He came" = "vino" (not "A lo suyo vino"); "Who shall separate us" = "¿Quién nos apartará" (not "…del amor de Cristo?"). A KJV connective ("Therefore", "And it was so") gets its own RV word or a translation, never a copy of another heading.
+- "la Ley" means only the Law of Moses. Provision = provisión (provisto por Dios); order = orden; dispensation = dispensación (economía); ordinance = ordenanza; natural/moral law = ley natural / ley moral (lowercase).
+- Prose quotes a heading word exactly as the heading quotes it, including RV1909 spelling (á, fué). Outside quotes of the verse, prose uses modern spelling (a, fue).
+- Latin terms stay Latin: Protevangelium (not "Protoevangelio"), Elohim, bara, logos; commentary abbreviations (JFB, MHC, CBSC, EXB, TFG) stay as written. Each person keeps one spelling in prose (Calvino, Crisóstomo, Teofilacto), never mixed with the English form.
+- Calques to avoid: "ser herido de temor" → sobrecogerse de temor; "socio igual" → compañera igual; "no negó a su Hijo al sufrimiento" → no eximió a su Hijo del sufrimiento; "compartirle la noticia" → darle la noticia.
