@@ -19,11 +19,11 @@ import traceback
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from door43lib import (bible_build, check_module, compare as compare_mod, fetch, identity, links, obs, tn,  # noqa: E402
-                       tq, tw)
+from door43lib import (bible_build, check_module, compare as compare_mod, fetch, identity, links, obs, obs_help,  # noqa: E402
+                       tn, tq, tw)
 from door43lib import versification as vers_mod  # noqa: E402
 
-HELP_ORDER = ('tw', 'obs', 'tn', 'tq')
+HELP_ORDER = ('tw', 'obs', 'tn', 'tq', 'obs-tn', 'obs-tq')
 
 
 def select(selector, sources):
@@ -94,6 +94,15 @@ def _obs_stories(db):
     return uuid, nums
 
 
+def _obs_titles(db):
+    conn = sqlite3.connect(db)
+    try:
+        return {int(r[0]): r[1] for r in conn.execute('SELECT section_number, title FROM book_section')
+                if str(r[0]).isdigit() and 1 <= int(r[0]) <= 50}
+    finally:
+        conn.close()
+
+
 def _finish(work, src, rep, ref_db=None):
     """Structural check, optional node validator, write the per-module report."""
     kind = src['kind']
@@ -159,6 +168,10 @@ def build_language(work, lang_sources, ref_dir, sources_path, vers, out_root=Non
     for kind, fn in (('tn', tn.build), ('tq', tq.build)):
         if kind in helps:
             reps.append(run(helps[kind], fn, registry=reg, versification_obj=vers))
+    titles = _obs_titles(_db_path(obs_rep)) if obs_rep and _db_path(obs_rep) and not obs_rep.get('error') else None
+    for kind in ('obs-tn', 'obs-tq'):
+        if kind in helps:
+            reps.append(run(helps[kind], obs_help.build, registry=reg, titles=titles))
     for src in bibles:
         ref_db = None
         if ref_dir and src.get('ref_db_file'):

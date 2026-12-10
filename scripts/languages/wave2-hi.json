@@ -219,6 +219,9 @@
       "checks": {},
       "columns": {
         "full_name": "अनुवाद के प्रश्न (translationQuestions)"
+      },
+      "metadata": {
+        "attribution": "अनुवाद के प्रश्न (translationQuestions) by BCS, Door43 translationCore-Create-BCS/hi_tq v8, licensed CC BY-SA 4.0; a translation of unfoldingWord translationQuestions (English version 17), © unfoldingWord, CC BY-SA 4.0. Original work available at https://door43.org/."
       }
     },
     {
@@ -230,7 +233,8 @@
         "kind": "door43",
         "id": "obs-hi",
         "reference_locale": "hi",
-        "reference_locale_file": "scripts/data/reference-locale-hi.json"
+        "reference_locale_file": "scripts/data/reference-locale-hi.json",
+        "file": "book_OBS-HI.db"
       },
       "description": "खुली बाइबल कहानियाँ (Open Bible Stories): सृष्टि से प्रकाशितवाक्य तक 50 बाइबल कहानियाँ, बाइबल संदर्भों सहित। CC BY-SA 4.0. — Open Bible Stories in Hindi: 50 Bible stories from Creation to Revelation.",
       "catalog": {
@@ -267,6 +271,111 @@
       "checks": {},
       "columns": {
         "full_name": "इंडियन रिवाइज्ड वर्जन (IRV) हिंदी: पुस्तक परिचय और टिप्पणियाँ (IRV Introductions and Notes)"
+      }
+    },
+    {
+      "module_id": "book_obs_tn_hi",
+      "language": "hi",
+      "type": "book",
+      "module_uuid": "89a0584b-cbe9-866c-8229-0e37247007f1",
+      "source": {
+        "kind": "door43",
+        "id": "obs-tn-hi",
+        "file": "book_OBSTN-HI.db",
+        "reference_locale": "hi",
+        "reference_locale_file": "scripts/data/reference-locale-hi.json"
+      },
+      "description": "खुली बाइबल कहानियाँ: अनुवाद टिप्पणियाँ (Open Bible Stories Translation Notes): 50 कहानियों के शब्दों और वाक्यांशों पर टिप्पणियाँ। CC BY-SA 4.0. — Notes on the wording of each of the 50 Open Bible Stories, in Hindi.",
+      "catalog": {
+        "recommended": false,
+        "tags": [
+          "book"
+        ]
+      },
+      "checks": {},
+      "columns": {
+        "full_name": "खुली बाइबल कहानियाँ: अनुवाद टिप्पणियाँ (Open Bible Stories Translation Notes)"
+      }
+    },
+    {
+      "module_id": "book_obs_tq_hi",
+      "language": "hi",
+      "type": "book",
+      "module_uuid": "6f85a08f-34d7-807f-922f-68bb75b5e1ee",
+      "source": {
+        "kind": "door43",
+        "id": "obs-tq-hi",
+        "file": "book_OBSTQ-HI.db",
+        "reference_locale": "hi",
+        "reference_locale_file": "scripts/data/reference-locale-hi.json"
+      },
+      "description": "खुली बाइबल कहानियाँ: अनुवाद प्रश्न (Open Bible Stories Translation Questions): 50 कहानियों पर समझ के प्रश्न और उत्तर। CC BY-SA 4.0. — Comprehension questions and answers on each of the 50 Open Bible Stories, in Hindi.",
+      "catalog": {
+        "recommended": false,
+        "tags": [
+          "book"
+        ]
+      },
+      "checks": {},
+      "columns": {
+        "full_name": "खुली बाइबल कहानियाँ: अनुवाद प्रश्न (Open Bible Stories Translation Questions)"
+      }
+    },
+    {
+      "module_id": "bible_irv_hi_aln",
+      "language": "hi",
+      "type": "bible",
+      "module_uuid": "e1a11fd4-b91a-81ad-b60b-072fe9c4a596",
+      "source": {
+        "kind": "door43",
+        "id": "bible-hi-irv",
+        "file": "bible_IRV-HI-ALN.db"
+      },
+      "description": "इंडियन रिवाइज्ड वर्जन (IRV) हिंदी, स्ट्रॉन्ग नंबर सहित (Door43 संस्करण v12, शब्द-संरेखण)। यह eBible IRV 2019 से भिन्न संस्करण है। CC BY-SA 4.0. — Indian Revised Version, Hindi, Door43 edition v12 with Strong's numbers (word-aligned). A different edition from IRV-HI (eBible 2019). CC BY-SA 4.0.",
+      "catalog": {
+        "recommended": false,
+        "tags": [
+          "bible",
+          "strongs"
+        ]
+      },
+      "checks": {
+        "searches": [
+          "परमेश्वर",
+          "चरवाहा"
+        ]
+      },
+      "columns": {
+        "full_name": "इंडियन रिवाइज्ड वर्जन (IRV) हिंदी, स्ट्रॉन्ग नंबर सहित (IRV Hindi with Strong's)",
+        "author": "Door43 World Missions Community",
+        "publisher": "Bridge Connectivity Solutions (BCS)",
+        "copyright": "Created by the Door43 World Missions Community, published by BCS (Bridge Connectivity Solutions); Door43-Catalog/hi_irv v12; CC BY-SA 4.0."
+      },
+      "metadata": {
+        "attribution": "Indian Revised Version - Hindi (hi_irv v12), created by the Door43 World Missions Community and published by BCS, from https://git.door43.org/Door43-Catalog/hi_irv; word alignment and Strong's numbers as published there. Licensed CC BY-SA 4.0.",
+        "modifications": "Converted from the aligned USFM of Door43 hi_irv v12 to the Bible app module format: alignment markers become word-level Strong's rows, footnotes dropped (2,129), verse numbering mapped to KJV English where the source differs (3 John 1:15 joined to 1:14; Revelation 13:1).",
+        "notices": [
+          "Made available under the Creative Commons Attribution-ShareAlike 4.0 licence. Changes made: format conversion only. The licensor does not endorse this module or its use.",
+          "The Door43 manifest lists the translation's sources as 'Holy Bible in Hindi: 1950' (hbh, Hindi) and the unfoldingWord Literal Bible 2017 (English); the licence of the 1950 Hindi text is not stated there."
+        ],
+        "source_manifest": {
+          "owner": "Door43-Catalog",
+          "repo": "hi_irv",
+          "tag": "v12",
+          "rights": "CC BY-SA 4.0",
+          "source": [
+            {
+              "identifier": "hbh",
+              "language": "hi",
+              "version": "1950"
+            },
+            {
+              "identifier": "ulb",
+              "language": "en",
+              "version": "2017"
+            }
+          ]
+        }
       }
     }
   ]

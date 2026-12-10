@@ -169,7 +169,7 @@ class SourcesTest(unittest.TestCase):
         ids = [r['id'] for r in rows]
         self.assertEqual(len(ids), len(set(ids)))
         for r in rows:
-            self.assertIn(r['kind'], ('tw', 'tn', 'tq', 'obs', 'bible'))
+            self.assertIn(r['kind'], ('tw', 'tn', 'tq', 'obs', 'obs-tn', 'obs-tq', 'bible'))
             self.assertTrue(r['tag'].startswith('v'))
         self.assertEqual(fetch.get_source('tn-ar')['tag'], 'v6.1')
         self.assertEqual(fetch.source_url(fetch.get_source('obs-ar')),

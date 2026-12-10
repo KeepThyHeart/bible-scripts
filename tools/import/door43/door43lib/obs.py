@@ -77,7 +77,18 @@ def parse_story(md):
     return dict(title=title, frames=frames, reference=reference, story=story)
 
 
+_TM = 'unfoldingWord\u00ae'
+_TM_COUNT = {'n': 0}
+
+
+def _drop_trademark(text):
+    """unfoldingWord's licence asks a translation or derivative to remove the unfoldingWord(R) sign."""
+    _TM_COUNT['n'] += text.count(_TM)
+    return text.replace(_TM, 'unfoldingWord')
+
+
 def _norm(text, is_ar, words, counts):
+    text = _drop_trademark(text)
     if not is_ar:
         return text
     out, c = arabic_norm.normalize_arabic(text, words)
@@ -128,11 +139,12 @@ def build(archive, source_row, work_dir_out, registry=None, arabic_words=None, r
     info = identity.build_module_info(manifest, 'obs', source_row, license_text, source_row.get('sha256'))
     refs_by_story = load_references(references_path)
 
+    _TM_COUNT['n'] = 0
     ar_counts, skipped = {}, {}
     sections = []  # (number, title, html, frames, story_number)
     front = _extra_section(archive, 'front')
     if front:
-        sections.append((0, front[0], _norm(front[1], is_ar, arabic_words, ar_counts), [], None))
+        sections.append((0, _drop_trademark(front[0]), _norm(front[1], is_ar, arabic_words, ar_counts), [], None))
     for name in sorted(archive.names('content/')):
         m = re.fullmatch(r'content/(\d{1,2})\.md', name)
         if not m:
@@ -150,12 +162,15 @@ def build(archive, source_row, work_dir_out, registry=None, arabic_words=None, r
         sections.append((n, title, html, frame_ids, n))
     back = _extra_section(archive, 'back')
     if back:
-        sections.append((51, back[0], _norm(back[1], is_ar, arabic_words, ar_counts), [], None))
+        sections.append((51, _drop_trademark(back[0]), _norm(back[1], is_ar, arabic_words, ar_counts), [], None))
 
     out_path = os.path.join(work_dir_out, identity.file_name('obs', lang))
     os.makedirs(work_dir_out, exist_ok=True)
     conn = schema.create_db(out_path, 'book', overwrite=True)
     meta = info.pop('metadata')
+    if _TM_COUNT['n']:
+        meta['modifications'] += '; the registered-trademark sign after "unfoldingWord" removed (%d places), as the licence asks of a translation' % _TM_COUNT['n']
+        meta['trademark_removed'] = True
     if is_ar:
         meta['modifications'] += '; Persian letters normalised'
         meta['arabic_normalisation'] = ar_counts

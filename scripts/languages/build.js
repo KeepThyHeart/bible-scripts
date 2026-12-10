@@ -191,12 +191,16 @@ function buildDoor43(work, mod, log) {
     run('python3', [DOOR43, 'build', src.lang, '--work-dir', d43], log);
     DOOR43_BUILT.add(src.lang);
   }
-  const built = fs.readdirSync(path.join(d43, 'out', src.lang)).find((f) => f.startsWith(`${mod.type}_`) && f.includes(s.id.split('-')[0].toUpperCase()));
+  const built = s.file || fs.readdirSync(path.join(d43, 'out', src.lang)).find((f) => f.startsWith(`${mod.type}_`) && f.includes(s.id.split('-')[0].toUpperCase()));
   if (!built) throw new Error(`door43 build produced no ${mod.type} module for ${s.id}`);
   const out = path.join(work, 'modules', mod.language, `${mod.module_id}.db`);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.copyFileSync(path.join(d43, 'out', src.lang, built), out);
   applyOverrides(work, mod, out, null, log);
+  if (mod.type === 'bible') { // aligned Bible: no reference linking; the importer leaves content_sha256 empty
+    run(process.execPath, [path.join(__dirname, 'restamp-digest.js'), '--in-place', out], log);
+    return { out, source_sha256: src.sha256 };
+  }
   if (mod.type === 'quiz') { applyTextFixes(work, mod, out, log); return { out, source_sha256: src.sha256 }; } // questions carry their own verse_link rows
   const reports = path.join(work, 'reports');
   fs.mkdirSync(reports, { recursive: true });

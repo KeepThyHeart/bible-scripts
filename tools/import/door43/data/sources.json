@@ -84,6 +84,26 @@
    "sha256": "9049ec075935c827d5f04e374d4dd1f7d43f9202f69a7ef917b1a7186c6ddc6b"
   },
   {
+   "id": "obs-tn-hi",
+   "kind": "obs-tn",
+   "owner": "Door43-Catalog",
+   "repo": "hi_obs-tn",
+   "tag": "v11.2",
+   "lang": "hi",
+   "door43_lang": "hi",
+   "sha256": "eed23cde7f1d132d4afb5f0050589b8b400f2cc2b4574ff5dfd4303d1869ec74"
+  },
+  {
+   "id": "obs-tq-hi",
+   "kind": "obs-tq",
+   "owner": "Door43-Catalog",
+   "repo": "hi_obs-tq",
+   "tag": "v8.2",
+   "lang": "hi",
+   "door43_lang": "hi",
+   "sha256": "d426e6c234b0e1c59fbde7763e272ad2e46e97c04d5b44d696105285271bfe2c"
+  },
+  {
    "id": "tw-bn",
    "kind": "tw",
    "owner": "translationCore-Create-BCS",

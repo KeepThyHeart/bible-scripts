@@ -135,3 +135,21 @@ class SchemaIncludeTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class AttributionKindTest(unittest.TestCase):
+    """Task 0261 round 3: the credit line names the English work each kind translates."""
+
+    def test_default_attribution_names_the_right_work(self):
+        dc = {'creator': 'BCS', 'publisher': 'BCS', 'source': [{'identifier': 'tn', 'language': 'en', 'version': '32'}]}
+        for kind, name in (('tn', 'translationNotes'), ('tq', 'translationQuestions'), ('tw', 'translationWords'),
+                           ('obs', 'Open Bible Stories'), ('obs-tn', 'Open Bible Stories Translation Notes')):
+            text = identity.default_attribution('T', dc, 'o', 'r', 'v1', kind)
+            self.assertIn('translation of unfoldingWord ' + name, text)
+            self.assertIn('English version 32', text)
+            self.assertNotIn('®', text)
+        self.assertIn('Original work © unfoldingWord', identity.default_copyright(dc, 'tn'))
+
+    def test_obs_help_identity(self):
+        self.assertEqual(identity.abbreviation('obs-tn', 'hi'), 'OBSTN-HI')
+        self.assertEqual(identity.file_name('obs-tq', 'hi'), 'book_OBSTQ-HI.db')

@@ -32,6 +32,26 @@ KIND_INFO = {
     'tn': dict(module_type='commentary', prefix='TN', english='translationNotes'),
     'tq': dict(module_type='quiz', prefix='TQ', english='translationQuestions'),
     'obs': dict(module_type='book', prefix='OBS', english='Open Bible Stories'),
+    # Notes and questions for the 50 stories (task 0261): books of one section per story.
+    'obs-tn': dict(module_type='book', prefix='OBSTN', english='Open Bible Stories Translation Notes'),
+    'obs-tq': dict(module_type='book', prefix='OBSTQ', english='Open Bible Stories Translation Questions'),
+}
+
+# The English work each kind translates, and the credit its LICENSE.md asks for. unfoldingWord's licences ask a
+# derivative or translation to drop the unfoldingWord(R) trademark, so the names below carry no (R) sign.
+UPSTREAM = {
+    'tw': dict(name='unfoldingWord translationWords', holder='unfoldingWord',
+               credit='Original work available at https://door43.org/.'),
+    'tn': dict(name='unfoldingWord translationNotes', holder='unfoldingWord',
+               credit='Original work available at https://door43.org/.'),
+    'tq': dict(name='unfoldingWord translationQuestions', holder='unfoldingWord',
+               credit='Original work available at https://door43.org/.'),
+    'obs': dict(name='unfoldingWord Open Bible Stories', holder='unfoldingWord',
+                credit='The original work by unfoldingWord is available from https://openbiblestories.org.'),
+    'obs-tn': dict(name='unfoldingWord Open Bible Stories Translation Notes', holder='unfoldingWord',
+                   credit='Original work available at https://door43.org/.'),
+    'obs-tq': dict(name='unfoldingWord Open Bible Stories Translation Questions', holder='unfoldingWord',
+                   credit='Original work available at https://door43.org/.'),
 }
 LICENSE_SPDX = 'CC-BY-SA-4.0'
 LICENSE_URL = 'https://creativecommons.org/licenses/by-sa/4.0/'
@@ -59,13 +79,37 @@ def copyright_line(license_text):
     return None
 
 
-def default_attribution(title, dc, owner, repo, tag):
-    """Credit line from manifest.yaml when LICENSE.md has no ``Copyright ©`` line."""
+def _source_version(dc):
+    for src in dc.get('source') or []:
+        if isinstance(src, dict) and src.get('version'):
+            return 'English version %s' % src['version']
+    return None
+
+
+def default_attribution(title, dc, owner, repo, tag, kind='tw'):
+    """Credit line from manifest.yaml when LICENSE.md has no ``Copyright (c)`` line.
+
+    Names the translating organisation, the Door43 release, the English work it translates (and that work's
+    rights holder) and the credit the licence asks for. Before task 0261 round 3 this said "based on unfoldingWord
+    translationWords" for every kind.
+    """
     who = [x for x in (dc.get('creator'), dc.get('publisher')) if x]
     who = list(dict.fromkeys(who))
     by = (' by ' + ' / '.join(who)) if who else ''
-    return (f'{title}{by}, Door43 {owner}/{repo} {tag}, licensed CC BY-SA 4.0; '
-            'based on unfoldingWord translationWords.')
+    up = UPSTREAM[kind]
+    ver = _source_version(dc)
+    src = up['name'] + (' (%s)' % ver if ver else '')
+    return (f'{title}{by}, Door43 {owner}/{repo} {tag}, licensed CC BY-SA 4.0; a translation of {src}, '
+            f"(c) {up['holder']}, CC BY-SA 4.0. {up['credit']}").replace('(c)', '\u00a9')
+
+
+def default_copyright(dc, kind='tw'):
+    """The ``copyright`` column for a Door43 module whose LICENSE.md names no copyright holder."""
+    up = UPSTREAM[kind]
+    who = [x for x in (dc.get('creator'), dc.get('publisher')) if x]
+    who = ' / '.join(dict.fromkeys(who))
+    mine = ('Translation by %s. ' % who) if who else ''
+    return f"{mine}Original work \u00a9 {up['holder']}. CC BY-SA 4.0."
 
 
 def year_from_issued(issued):
@@ -89,7 +133,7 @@ def build_module_info(manifest, kind, source, license_text=None, zip_sha256=None
     owner, repo, tag = source['owner'], source['repo'], source['tag']
     # CC BY-SA needs credit even when LICENSE.md names no copyright holder
     # (pt-br_tw, ru_tw): credit the manifest's creator and publisher instead.
-    credit = cr or default_attribution(title, dc, owner, repo, tag)
+    credit = cr or default_attribution(title, dc, owner, repo, tag, kind)
     mods = ('Converted from Door43 %s %s to the Bible app module format: Markdown to HTML, links resolved, '
             'verse numbering mapped to KJV, images and translationAcademy links removed' % (repo, tag))
     metadata = {
@@ -114,7 +158,7 @@ def build_module_info(manifest, kind, source, license_text=None, zip_sha256=None
         'language_code': code,
         'right_to_left': 1 if lang.get('direction') == 'rtl' else 0,
         'content_version': tag,
-        'copyright': cr,
+        'copyright': cr or default_copyright(dc, kind),
         'license_spdx': LICENSE_SPDX,
         'license_url': LICENSE_URL,
         'source_url': f'https://git.door43.org/{owner}/{repo}/releases/tag/{tag}',

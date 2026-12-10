@@ -15,8 +15,10 @@
  *
  * Catalog entries are read from each module's own module_info (the same
  * fields the English catalog carries); `checksum` is the sha256 of the
- * decompressed .db, `attribution` is metadata.provenance.attribution (Door43
- * modules: metadata.attribution). The .biblepack is built with the app's own
+ * decompressed .db, `attribution` is the rights holders' credit
+ * (metadata.attribution) followed by the conversion note (metadata.provenance.attribution), either alone if only
+ * one exists (task 0261 round 3: a SWORD Bible's credit, such as Biblica's "original work available at", was
+ * hidden behind the conversion note). The .biblepack is built with the app's own
  * scripts/build-module-pack.js (manifest + bundle, never signed here), and the
  * pack's `archive` field points at --base-url. Nothing is uploaded or signed:
  * Peter signs catalog.json, index.json and pack.json with scripts/yubikey-sign.py.
@@ -32,6 +34,12 @@ const zlib = require('zlib');
 const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 const app = require('./lib/app');
+
+/** The credit shown in the catalog: the rights holders' attribution first, then how the module was converted. */
+function attributionOf(meta, provenance) {
+  const parts = [meta && meta.attribution, provenance && provenance.attribution].filter(Boolean);
+  return parts.length ? [...new Set(parts)].join(' ') : null;
+}
 
 function parseArgs(argv) {
   const o = { config: path.join(__dirname, 'wave1.json'), baseUrl: 'https://modules.bible.keepthyheart.com/', includeFailed: false };
@@ -96,7 +104,7 @@ function moduleEntry(db, mod, lang, cfgLang, date, outDir) {
     license: info.license_spdx,
     copyright: info.copyright,
     license_url: info.license_url || null,
-    attribution: provenance.attribution || meta.attribution || null,
+    attribution: attributionOf(meta, provenance),
     content_sha256: info.content_sha256,
     download_url: rel,
     download_size_bytes: gz.length,
