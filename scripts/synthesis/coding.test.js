@@ -135,6 +135,11 @@ test('attribution detection', () => {
   assert.ok(!c.isStrictAttribution('Acts 17:26'));
 });
 
+test('a source heading with a trailing space is still a heading (entry 13527)', () => {
+  const p = c.validateTranslation('### "and go" \n  * a bullet', '### "चले जाओ"\n  * एक बिंदु', 'hi', { skipLanguage: true });
+  assert.ok(!p.some((x) => /is h3, expected other/.test(x)), p.join(' | '));
+});
+
 if (process.env.SYNTHESIS_ENTRIES) {
   test('round trip of every entry in SYNTHESIS_ENTRIES is byte-identical', () => {
     let n = 0;
@@ -152,3 +157,4 @@ if (process.env.SYNTHESIS_ENTRIES) {
 
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
+

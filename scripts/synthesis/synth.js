@@ -8,6 +8,7 @@
  *   node scripts/synthesis/synth.js batch   --ledger L.db --dir D [--chars 24000] [--max-entries 12] [--limit N] [--job prompt.md] [--prefix b]
  *   node scripts/synthesis/synth.js ingest  --ledger L.db --dir D --lang hi [--model M] [--prompt-version v1]
  *   node scripts/synthesis/synth.js status  --ledger L.db
+ *   node scripts/synthesis/synth.js manifest --ledger L.db --out D [--reviews r1.jsonl,r2.jsonl]
  *   node scripts/synthesis/synth.js sample  --ledger L.db --lang hi --n 20 --out review.md
  *   node scripts/synthesis/synth.js roundtrip --source commentary_synthesis.db
  *
@@ -134,7 +135,7 @@ function cmdIngest(a) {
   const pv = a['prompt-version'] || ledger.getMeta(db, 'prompt_version') || 'unknown';
   const batches = db.prepare("SELECT DISTINCT batch FROM entry WHERE status='batched'").all().map((r) => r.batch);
   const get = db.prepare('SELECT entry_id, source_encoded, verse_text FROM entry WHERE batch=? AND status=?');
-  const ok = db.prepare("UPDATE entry SET status='done', output_encoded=?, error=NULL, model=?, prompt_version=?, finished_at=? WHERE entry_id=?");
+  const ok = db.prepare("UPDATE entry SET status='done', output_encoded=?, error=NULL, model=?, prompt_version=?, finished_at=?, model_id=?, effort=?, method=? WHERE entry_id=?");
   const bad = db.prepare("UPDATE entry SET status='pending', attempts=attempts+1, error=?, batch=NULL WHERE entry_id=?");
   let done = 0; let failed = 0; let waiting = 0;
   const failures = [];
@@ -147,7 +148,7 @@ function cmdIngest(a) {
       const o = outs.get(r.entry_id);
       const problems = o === undefined ? ['entry missing from output'] : coding.validateTranslation(r.source_encoded, o, lang, { verseText: r.verse_text || undefined });
       if (problems.length) { bad.run(problems.join(' | ').slice(0, 500), r.entry_id); failed++; failures.push(`${r.entry_id}: ${problems.join(' | ')}`); } else {
-        ok.run(o, model, pv, new Date().toISOString(), r.entry_id); done++;
+        ok.run(o, model, pv, new Date().toISOString(), a['model-id'] || null, a.effort || null, a.method || null, r.entry_id); done++;
       }
     }
   }
@@ -161,6 +162,55 @@ function cmdStatus(a) {
   console.log(ledger.getMeta(db, 'lang'), ledger.getMeta(db, 'scope'), ledger.counts(db));
   const t = db.prepare("SELECT COUNT(*) n, SUM(attempts) att FROM entry WHERE status='done'").get();
   console.log(`done entries ${t.n}, retries spent ${t.att}`);
+}
+
+/**
+ * Per-book manifest: for each chapter, how many entries are translated, by which
+ * model (licence name and exact id), at which effort, how (subagent or `claude -p`),
+ * with which prompt version, and how many an Opus check sampled and flagged.
+ * --reviews: JSONL lines {ids:[...], model, verdict} (verdict lines "ENTRY n: OK|ERROR ...").
+ */
+function cmdManifest(a) {
+  const db = ledger.open(a.ledger);
+  const lang = a.lang || ledger.getMeta(db, 'lang');
+  const { BOOKS } = require('./books');
+  const reviewed = new Map();
+  for (const f of (a.reviews || '').split(',').filter(Boolean)) {
+    for (const line of fs.readFileSync(f, 'utf8').split('\n').filter(Boolean)) {
+      const r = JSON.parse(line);
+      for (const m of String(r.verdict || '').matchAll(/^ENTRY (\d+): (OK|ERROR)\b(.*)$/gm)) {
+        reviewed.set(+m[1], { model: r.model, error: m[2] === 'ERROR', note: m[3].trim() || undefined });
+      }
+    }
+  }
+  const rows = db.prepare('SELECT entry_id, verse_id_start v, status, attempts, model, model_id, effort, method, prompt_version, finished_at FROM entry ORDER BY entry_id').all();
+  const books = new Map();
+  const tally = (o, k) => { o[k ?? 'not recorded'] = (o[k ?? 'not recorded'] || 0) + 1; };
+  for (const r of rows) {
+    const b = Math.floor(r.v / 1e6); const c = Math.floor(r.v / 1e3) % 1000;
+    if (!books.has(b)) books.set(b, new Map());
+    const ch = books.get(b);
+    if (!ch.has(c)) ch.set(c, { entries: 0, done: 0, model: {}, model_id: {}, effort: {}, method: {}, prompt_version: {}, retries: 0, opus_sampled: 0, opus_flagged: [], first: null, last: null });
+    const x = ch.get(c);
+    x.entries++;
+    if (r.status !== 'done') continue;
+    x.done++; x.retries += r.attempts;
+    tally(x.model, r.model && r.model.replace(/\s*\(.*\)\s*$/, '')); tally(x.model_id, r.model_id); tally(x.effort, r.effort);
+    tally(x.method, r.method || (/\(subagent\)/.test(r.model || '') ? 'subagent' : null)); tally(x.prompt_version, r.prompt_version);
+    if (!x.first || r.finished_at < x.first) x.first = r.finished_at;
+    if (!x.last || r.finished_at > x.last) x.last = r.finished_at;
+    const rv = reviewed.get(r.entry_id);
+    if (rv) { x.opus_sampled++; if (rv.error) x.opus_flagged.push(r.entry_id); }
+  }
+  const outDir = path.join(a.out, lang);
+  fs.mkdirSync(outDir, { recursive: true });
+  for (const [b, ch] of [...books].sort((p, q) => p[0] - q[0])) {
+    const name = BOOKS.find(([n]) => n === b)[1].replace(/^\d:/, `${(BOOKS.find(([n]) => n === b)[1].match(/^(\d):/) || [])[1] || ''} `).split('|')[0].trim();
+    const chapters = Object.fromEntries([...ch].sort((p, q) => p[0] - q[0]).map(([c, x]) => [c, x]));
+    const file = path.join(outDir, `${String(b).padStart(2, '0')}-${name.replace(/\s+/g, '')}.json`);
+    fs.writeFileSync(file, `${JSON.stringify({ lang, book: b, name, generated: new Date().toISOString(), chapters }, null, 1)}\n`);
+    console.log(file);
+  }
 }
 
 function cmdSample(a) {
@@ -196,6 +246,6 @@ function cmdRoundtrip(a) {
 
 const a = args(process.argv.slice(2));
 const cmd = a._[0];
-const cmds = { init: cmdInit, batch: cmdBatch, ingest: cmdIngest, status: cmdStatus, sample: cmdSample, roundtrip: cmdRoundtrip };
+const cmds = { init: cmdInit, batch: cmdBatch, ingest: cmdIngest, status: cmdStatus, manifest: cmdManifest, sample: cmdSample, roundtrip: cmdRoundtrip };
 if (!cmds[cmd]) { console.error(fs.readFileSync(__filename, 'utf8').split('*/')[0].replace(/^[\s\S]*?\/\*\*/, '')); process.exit(2); }
 cmds[cmd](a);

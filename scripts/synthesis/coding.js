@@ -190,7 +190,7 @@ function decodeLine(line, tokens) {
 function lineKind(line) {
   if (line === '') return 'blank';
   if (/^⟦L\d+⟧$/.test(line) || /^⟦T[12]⟧$/.test(line)) return `fixed:${line}`;
-  if (/^### "/.test(line) && /"$/.test(line)) return 'h3';
+  if (/^### "/.test(line) && /"\s*$/.test(line)) return 'h3';
   const b = /^( *\* )\S/.exec(line);
   if (b) return `bullet:${b[1]}`;
   return 'other';
@@ -281,7 +281,7 @@ function validateTranslation(srcEncoded, outEncoded, lang, opts = {}) {
   if (opts.verseText) {
     const verse = normaliseQuote(opts.verseText);
     for (let i = 0; i < ol.length; i++) {
-      const h = /^### "(.*)"$/.exec(ol[i]);
+      const h = /^### "(.*)"\s*$/.exec(ol[i]);
       if (!h) continue;
       const q = normaliseQuote(h[1]);
       if (q && !verse.includes(q)) { problems.push(`heading ${JSON.stringify(h[1])} is not in the verse text`); if (problems.length > 4) break; }

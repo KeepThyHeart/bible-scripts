@@ -30,6 +30,9 @@ function open(path) {
     );
     CREATE INDEX IF NOT EXISTS idx_entry_status ON entry(status);
   `);
+  const cols = new Set(db.prepare('PRAGMA table_info(entry)').all().map((c) => c.name));
+  // Added in round 6: exact model id, effort and how it was run (for the per-book manifest).
+  for (const c of ['model_id', 'effort', 'method']) if (!cols.has(c)) db.exec(`ALTER TABLE entry ADD COLUMN ${c} TEXT`);
   return db;
 }
 

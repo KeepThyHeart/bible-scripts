@@ -7,8 +7,11 @@ node --no-warnings scripts/synthesis/synth.js init --lang hi --source commentary
 node --no-warnings scripts/synthesis/synth.js batch --ledger hi.db --dir batches/hi [--chars 24000]
 node --no-warnings scripts/synthesis/synth.js ingest --ledger hi.db --dir batches/hi --lang hi
 node --no-warnings scripts/synthesis/synth.js sample --ledger hi.db --lang hi --n 22 --out review.md
+node --no-warnings scripts/synthesis/synth.js manifest --ledger hi.db --out manifest [--reviews opus.jsonl]   # per-book JSON: model, effort, method, prompt, Opus checks per chapter
 node --no-warnings scripts/synthesis/synth.js roundtrip --source commentary_synthesis.db   # all entries byte-identical
 SYNTHESIS_ENTRIES=entries.jsonl node scripts/synthesis/coding.test.js
 ```
 
 Needs Node 22.5+ (`node:sqlite`). `review/` holds the Opus pilot findings, `glossary/` the glossaries (the model named in the module licence text comes from the ledger: `module-meta.js` modelNames).
+
+From round 6 the translation runs as one `claude -p` call per chapter part (Sonnet, no tools, the job prompt as the system prompt, about 14 entries per call), with an Opus check of 2 random entries per call; `ingest --model-id --effort --method` records how each entry was made, and `manifest` writes one JSON per book (`<lang>/01-Genesis.json`) with the per-chapter counts.
